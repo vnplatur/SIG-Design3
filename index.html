@@ -160,6 +160,17 @@
 </head>
 <body class="font-sans bg-gradient-to-br from-indigo-50/60 via-sky-50/50 to-amber-50/60 text-slate-800 dark:bg-gradient-to-br dark:from-brand-darkBg dark:via-brand-navy dark:to-brand-darkBg dark:text-slate-100 transition-colors duration-300 overflow-x-hidden">
 
+  <!-- Animated Ambient Background Blobs & Grid -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" id="ambient-bg-container">
+    <!-- Parallax Grid Lines -->
+    <div class="absolute inset-0 bg-[linear-gradient(to_right,rgba(2,132,199,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(2,132,199,0.06)_1px,transparent_1px)] bg-[size:4.5rem_4.5rem] dark:bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)]" id="bg-grid-lines"></div>
+    
+    <!-- Floating Glowing Blobs -->
+    <div class="absolute w-[450px] sm:w-[650px] h-[450px] sm:h-[650px] rounded-full bg-sky-400/25 dark:bg-brand-blue/15 blur-[50px] sm:blur-[85px]" id="bg-blob-1" style="top: -15%; left: -15%;"></div>
+    <div class="absolute w-[550px] sm:w-[750px] h-[550px] sm:h-[750px] rounded-full bg-amber-400/25 dark:bg-brand-gold/15 blur-[70px] sm:blur-[95px]" id="bg-blob-2" style="bottom: -15%; right: -15%;"></div>
+    <div class="absolute w-[350px] sm:w-[550px] h-[350px] sm:h-[550px] rounded-full bg-indigo-400/25 dark:bg-indigo-900/15 blur-[45px] sm:blur-[70px]" id="bg-blob-3" style="top: 35%; left: 20%;"></div>
+  </div>
+
   <!-- Accessibility Skip Link -->
   <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-brand-blue text-white px-4 py-2 rounded-md font-bold focus-ring z-50">
     Skip to Main Content
@@ -303,12 +314,12 @@
     </div>
 
     <!-- Scroll Indicator -->
-    <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 text-center animate-bounce flex flex-col items-center">
+    <!-- <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 text-center animate-bounce flex flex-col items-center">
       <span class="text-[10px] font-bold tracking-widest text-slate-300 uppercase mb-1">Scroll for depth</span>
       <svg class="h-5 w-5 text-brand-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7-7-7"/>
       </svg>
-    </div>
+    </div> -->
   </section>
 
   <!-- 3D Perspective Body Container -->
@@ -391,66 +402,66 @@
         </div>
 
         <!-- Bento Grid Layout with Card Images -->
-        <div class="grid grid-cols-1 md:grid-cols-6 gap-6" id="services-bento-grid">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6" id="services-bento-grid">
           
           <!-- Bento Card 1: FDI -->
-          <div class="tilt-card service-card text-left flex flex-col rounded-2xl glass-panel shadow-lg hover:shadow-2xl focus-ring md:col-span-3 relative overflow-hidden group cursor-pointer h-full w-full" data-service="fdi" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">
-            <div class="w-full h-48 overflow-hidden relative z-0">
-              <img src="https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="FDI Global Finance Concept">
-              <div class="absolute inset-0 bg-gradient-to-t from-[#F8FAFC] dark:from-[#0F172A] via-transparent z-10"></div>
+          <div class="tilt-card service-card text-left flex flex-col rounded-2xl glass-panel shadow-lg focus-ring md:col-span-6 relative overflow-hidden group cursor-pointer h-full w-full border border-slate-200/50 dark:border-white/5 backdrop-blur-md" data-service="fdi" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">
+            <div class="w-full aspect-video overflow-hidden relative border-b border-slate-200/50 dark:border-white/5 shrink-0">
+              <img src="https://www.omaninvestgateway.com/wp-content/uploads/2026/01/Promotion_FDI-2.png" class="w-full h-full object-cover" alt="FDI Global Finance Concept">
+              <div class="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/10 transition-colors duration-300 z-10"></div>
             </div>
             <div class="tilt-glare"></div>
-            <div class="tilt-inner flex flex-col h-full z-20 p-6 flex-1">
+            <div class="tilt-inner flex flex-col p-6 flex-1">
               <h3 class="text-2xl font-bold text-brand-navy dark:text-white group-hover:text-brand-blue dark:group-hover:text-brand-gold transition-colors mb-2" data-i18n="serv-fdi-title">
                 Investment Promotion & FDI
               </h3>
-              <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-6" data-i18n="serv-fdi-desc">
+              <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-6 flex-1" data-i18n="serv-fdi-desc">
                 Supporting governments and businesses in attracting and securing quality investments. From investor targeting to sector positioning, we help translate opportunities into bankable, investor-ready proposals.
               </p>
               <span class="mt-auto text-xs font-bold text-brand-blue dark:text-brand-gold flex items-center" data-i18n="serv-more-btn">
                 Learn More 
-                <svg class="h-3.5 w-3.5 ml-1 rtl:mr-1 rtl:ml-0 transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg class="h-3.5 w-3.5 ml-1 rtl:mr-1 rtl:ml-0 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                 </svg>
               </span>
             </div>
           </div>
-
+ 
           <!-- Bento Card 2: Training -->
-          <div class="tilt-card service-card text-left flex flex-col rounded-2xl glass-panel shadow-lg hover:shadow-2xl focus-ring md:col-span-3 relative overflow-hidden group cursor-pointer h-full w-full" data-service="training" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">
-            <div class="w-full h-48 overflow-hidden relative z-0">
-              <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Executive Seminars and Training">
-              <div class="absolute inset-0 bg-gradient-to-t from-[#F8FAFC] dark:from-[#0F172A] via-transparent z-10"></div>
+          <div class="tilt-card service-card text-left flex flex-col rounded-2xl glass-panel shadow-lg focus-ring md:col-span-6 relative overflow-hidden group cursor-pointer h-full w-full border border-slate-200/50 dark:border-white/5 backdrop-blur-md" data-service="training" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">
+            <div class="w-full aspect-video overflow-hidden relative border-b border-slate-200/50 dark:border-white/5 shrink-0">
+              <img src="https://www.omaninvestgateway.com/wp-content/uploads/2026/01/Training.png" class="w-full h-full object-cover" alt="Executive Seminars and Training">
+              <div class="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/10 transition-colors duration-300 z-10"></div>
             </div>
             <div class="tilt-glare"></div>
-            <div class="tilt-inner flex flex-col h-full z-20 p-6 flex-1">
+            <div class="tilt-inner flex flex-col p-6 flex-1">
               <h3 class="text-2xl font-bold text-brand-navy dark:text-white group-hover:text-brand-blue dark:group-hover:text-brand-gold transition-colors mb-2" data-i18n="serv-training-title">
                 Capability Building & Training
               </h3>
-              <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-6" data-i18n="serv-training-desc">
+              <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-6 flex-1" data-i18n="serv-training-desc">
                 Building institutional and executive capabilities through targeted programs. Strengthening strategic thinking, FDI navigation skills, and corporate communication for government and corporate leaders.
               </p>
               <span class="mt-auto text-xs font-bold text-brand-blue dark:text-brand-gold flex items-center" data-i18n="serv-more-btn">
                 Learn More 
-                <svg class="h-3.5 w-3.5 ml-1 rtl:mr-1 rtl:ml-0 transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg class="h-3.5 w-3.5 ml-1 rtl:mr-1 rtl:ml-0 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                 </svg>
               </span>
             </div>
           </div>
-
+ 
           <!-- Bento Card 3: Intelligence -->
-          <div class="tilt-card service-card text-left flex flex-col rounded-2xl glass-panel shadow-lg hover:shadow-2xl focus-ring md:col-span-2 relative overflow-hidden group cursor-pointer h-full w-full" data-service="intelligence" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">
-            <div class="w-full h-44 overflow-hidden relative z-0">
-              <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Economic intelligence charts">
-              <div class="absolute inset-0 bg-gradient-to-t from-[#F8FAFC] dark:from-[#0F172A] via-transparent z-10"></div>
+          <div class="tilt-card service-card text-left flex flex-col rounded-2xl glass-panel shadow-lg focus-ring md:col-span-3 relative overflow-hidden group cursor-pointer h-full w-full border border-slate-200/50 dark:border-white/5 backdrop-blur-md" data-service="intelligence" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">
+            <div class="w-full aspect-video overflow-hidden relative border-b border-slate-200/50 dark:border-white/5 shrink-0">
+              <img src="https://www.omaninvestgateway.com/wp-content/uploads/2026/01/economic-inteli.png" class="w-full h-full object-cover" alt="Economic intelligence charts">
+              <div class="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/10 transition-colors duration-300 z-10"></div>
             </div>
             <div class="tilt-glare"></div>
-            <div class="tilt-inner flex flex-col h-full z-20 p-6 flex-1">
+            <div class="tilt-inner flex flex-col p-6 flex-1">
               <h3 class="text-xl font-bold text-brand-navy dark:text-white group-hover:text-brand-blue dark:group-hover:text-brand-gold transition-colors mb-2" data-i18n="serv-intel-title">
                 Economic Intelligence
               </h3>
-              <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed mb-6" data-i18n="serv-intel-desc">
+              <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed mb-6 flex-1" data-i18n="serv-intel-desc">
                 Providing data-driven insights. Feasibility studies and economic research combine financial models and policy reviews.
               </p>
               <span class="mt-auto text-xs font-bold text-brand-blue dark:text-brand-gold flex items-center" data-i18n="serv-more-btn">
@@ -461,19 +472,19 @@
               </span>
             </div>
           </div>
-
+ 
           <!-- Bento Card 4: ESG -->
-          <div class="tilt-card service-card text-left flex flex-col rounded-2xl glass-panel shadow-lg hover:shadow-2xl focus-ring md:col-span-2 relative overflow-hidden group cursor-pointer h-full w-full" data-service="esg" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">
-            <div class="w-full h-44 overflow-hidden relative z-0">
-              <img src="https://images.unsplash.com/photo-1506084868230-bb9d95c24759?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="ESG Green Concept">
-              <div class="absolute inset-0 bg-gradient-to-t from-[#F8FAFC] dark:from-[#0F172A] via-transparent z-10"></div>
+          <div class="tilt-card service-card text-left flex flex-col rounded-2xl glass-panel shadow-lg focus-ring md:col-span-3 relative overflow-hidden group cursor-pointer h-full w-full border border-slate-200/50 dark:border-white/5 backdrop-blur-md" data-service="esg" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">
+            <div class="w-full aspect-video overflow-hidden relative border-b border-slate-200/50 dark:border-white/5 shrink-0">
+              <img src="https://www.omaninvestgateway.com/wp-content/uploads/2026/06/Sustainability.jpg" class="w-full h-full object-cover" alt="ESG Green Concept">
+              <div class="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/10 transition-colors duration-300 z-10"></div>
             </div>
             <div class="tilt-glare"></div>
-            <div class="tilt-inner flex flex-col h-full z-20 p-6 flex-1">
+            <div class="tilt-inner flex flex-col p-6 flex-1">
               <h3 class="text-xl font-bold text-brand-navy dark:text-white group-hover:text-brand-blue dark:group-hover:text-brand-gold transition-colors mb-2" data-i18n="serv-esg-title">
                 Sustainability & ESG
               </h3>
-              <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed mb-6" data-i18n="serv-esg-desc">
+              <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed mb-6 flex-1" data-i18n="serv-esg-desc">
                 Decarbonisation roadmaps and carbon accounting tool mappings fully aligned with CMA & Oman Vision 2040.
               </p>
               <span class="mt-auto text-xs font-bold text-brand-blue dark:text-brand-gold flex items-center" data-i18n="serv-more-btn">
@@ -484,19 +495,19 @@
               </span>
             </div>
           </div>
-
+ 
           <!-- Bento Card 5: Corporate Strategy -->
-          <div class="tilt-card service-card text-left flex flex-col rounded-2xl glass-panel shadow-lg hover:shadow-2xl focus-ring md:col-span-2 relative overflow-hidden group cursor-pointer h-full w-full" data-service="strategy" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">
-            <div class="w-full h-44 overflow-hidden relative z-0">
-              <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Strategic consulting boards">
-              <div class="absolute inset-0 bg-gradient-to-t from-[#F8FAFC] dark:from-[#0F172A] via-transparent z-10"></div>
+          <div class="tilt-card service-card text-left flex flex-col rounded-2xl glass-panel shadow-lg focus-ring md:col-span-3 relative overflow-hidden group cursor-pointer h-full w-full border border-slate-200/50 dark:border-white/5 backdrop-blur-md" data-service="strategy" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">
+            <div class="w-full aspect-video overflow-hidden relative border-b border-slate-200/50 dark:border-white/5 shrink-0">
+              <img src="https://www.omaninvestgateway.com/wp-content/uploads/2026/01/Strategy.png" class="w-full h-full object-cover" alt="Strategic consulting boards">
+              <div class="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/10 transition-colors duration-300 z-10"></div>
             </div>
             <div class="tilt-glare"></div>
-            <div class="tilt-inner flex flex-col h-full z-20 p-6 flex-1">
+            <div class="tilt-inner flex flex-col p-6 flex-1">
               <h3 class="text-xl font-bold text-brand-navy dark:text-white group-hover:text-brand-blue dark:group-hover:text-brand-gold transition-colors mb-2" data-i18n="serv-strategy-title">
                 Corporate Strategy
               </h3>
-              <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed mb-6" data-i18n="serv-strategy-desc">
+              <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed mb-6 flex-1" data-i18n="serv-strategy-desc">
                 Guiding expansion, corporate restructuring, cost containment plans, and local joint-venture integrations.
               </p>
               <span class="mt-auto text-xs font-bold text-brand-blue dark:text-brand-gold flex items-center" data-i18n="serv-more-btn">
@@ -507,32 +518,30 @@
               </span>
             </div>
           </div>
-
-          <!-- Bento Card 6: M&A (Bleed layout) -->
-          <div class="tilt-card service-card text-left flex flex-col rounded-2xl glass-panel shadow-lg hover:shadow-2xl focus-ring md:col-span-6 relative overflow-hidden group cursor-pointer h-full w-full" data-service="ma" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">
-            <div class="w-full h-48 overflow-hidden relative z-0">
-              <img src="https://images.unsplash.com/photo-1573186350299-8643277d9f97?q=80&w=1200&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Handshake corporate agreement M&A">
-              <div class="absolute inset-0 bg-gradient-to-t from-[#F8FAFC] dark:from-[#0F172A] via-transparent z-10"></div>
+ 
+          <!-- Bento Card 6: M&A -->
+          <div class="tilt-card service-card text-left flex flex-col rounded-2xl glass-panel shadow-lg focus-ring md:col-span-3 relative overflow-hidden group cursor-pointer h-full w-full border border-slate-200/50 dark:border-white/5 backdrop-blur-md" data-service="ma" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">
+            <div class="w-full aspect-video overflow-hidden relative border-b border-slate-200/50 dark:border-white/5 shrink-0">
+              <img src="https://www.omaninvestgateway.com/wp-content/uploads/2026/01/diligence.png" class="w-full h-full object-cover" alt="Handshake corporate agreement M&A">
+              <div class="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/10 transition-colors duration-300 z-10"></div>
             </div>
             <div class="tilt-glare"></div>
-            <div class="tilt-inner flex flex-col md:flex-row md:items-center justify-between w-full z-20 p-6 flex-1 gap-6">
-              <div class="space-y-2 max-w-3xl">
-                <h3 class="text-2xl font-bold text-brand-navy dark:text-white group-hover:text-brand-blue dark:group-hover:text-brand-gold transition-colors" data-i18n="serv-ma-title">
-                  M&A, Due Diligence & Financial Advisory
-                </h3>
-                <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed" data-i18n="serv-ma-desc">
-                  Providing commercial due diligence, asset valuation, fundraising options, joint venture mappings, and transaction advisory to mitigate risks and lock in value.
-                </p>
-              </div>
-              <span class="text-xs font-bold text-brand-blue dark:text-brand-gold flex items-center shrink-0 self-end md:self-center" data-i18n="serv-more-btn">
+            <div class="tilt-inner flex flex-col p-6 flex-1">
+              <h3 class="text-xl font-bold text-brand-navy dark:text-white group-hover:text-brand-blue dark:group-hover:text-brand-gold transition-colors mb-2" data-i18n="serv-ma-title">
+                M&A, Due Diligence & Financial Advisory
+              </h3>
+              <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed mb-6 flex-1" data-i18n="serv-ma-desc">
+                Providing commercial due diligence, asset valuation, fundraising options, joint venture mappings, and transaction advisory to mitigate risks and lock in value.
+              </p>
+              <span class="mt-auto text-xs font-bold text-brand-blue dark:text-brand-gold flex items-center" data-i18n="serv-more-btn">
                 Learn More 
-                <svg class="h-3.5 w-3.5 ml-1 rtl:mr-1 rtl:ml-0 transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg class="h-3.5 w-3.5 ml-1 rtl:mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                 </svg>
               </span>
             </div>
           </div>
-
+ 
         </div>
       </div>
     </section>
@@ -545,29 +554,61 @@
         
         <!-- Infinite Marquee Track -->
         <div class="relative w-full overflow-hidden py-4" style="perspective: 1000px; transform-style: preserve-3d; mask-image: linear-gradient(to right, transparent, block 15%, block 85%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, block 15%, block 85%, transparent);">
-          <div class="flex space-x-8 animate-marquee hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]" id="marquee-track" style="transform: rotateX(8deg) rotateY(-2deg);">
-            
-            <!-- Set 1 -->
+          <div class="flex space-x-8 animate-marquee hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]" id="marquee-track" style="transform: rotateX(8deg) rotateY(-2deg);">            <!-- Set 1 -->
             <div class="flex items-center space-x-8">
-              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-moci">Ministry Of Commerce</div>
-              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-pdo">Petroleum Development Oman</div>
-              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-sezad">SEZAD Authority</div>
-              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-ram">Royal Academy of Management</div>
-              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-ahps">Al Haditha Petroleum</div>
-              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-zubair">Zubair Corporation</div>
-              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-seeh">Seeh Al Sarya</div>
+              <div class="px-6 py-4 rounded-xl glass-panel border border-white/60 dark:border-white/5 shadow-sm min-w-[180px] h-16 flex items-center justify-center bg-white/40 dark:bg-white/5 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer">
+                <img src="assets/picturs/logos/ABOB.OM_BIG.svg" alt="Ahli Bank" class="max-h-8 max-w-[130px] object-contain opacity-80 dark:opacity-90 dark:brightness-0 dark:invert transition-opacity duration-300 hover:opacity-100">
+              </div>
+              <div class="px-6 py-4 rounded-xl glass-panel border border-white/60 dark:border-white/5 shadow-sm min-w-[180px] h-16 flex items-center justify-center bg-white/40 dark:bg-white/5 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer">
+                <img src="assets/picturs/logos/ASCO.OM_BIG.svg" alt="ASCO" class="max-h-8 max-w-[130px] object-contain opacity-80 dark:opacity-90 dark:brightness-0 dark:invert transition-opacity duration-300 hover:opacity-100">
+              </div>
+              <div class="px-6 py-4 rounded-xl glass-panel border border-white/60 dark:border-white/5 shadow-sm min-w-[180px] h-16 flex items-center justify-center bg-white/40 dark:bg-white/5 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer">
+                <img src="assets/picturs/logos/BKDB.OM_BIG.svg" alt="Bank Dhofar" class="max-h-8 max-w-[130px] object-contain opacity-80 dark:opacity-90 dark:brightness-0 dark:invert transition-opacity duration-300 hover:opacity-100">
+              </div>
+              <div class="px-6 py-4 rounded-xl glass-panel border border-white/60 dark:border-white/5 shadow-sm min-w-[180px] h-16 flex items-center justify-center bg-white/40 dark:bg-white/5 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer">
+                <img src="assets/picturs/logos/BKMB.OM_BIG.svg" alt="Bank Muscat" class="max-h-8 max-w-[130px] object-contain opacity-80 dark:opacity-90 dark:brightness-0 dark:invert transition-opacity duration-300 hover:opacity-100">
+              </div>
+              <div class="px-6 py-4 rounded-xl glass-panel border border-white/60 dark:border-white/5 shadow-sm min-w-[180px] h-16 flex items-center justify-center bg-white/40 dark:bg-white/5 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer">
+                <img src="assets/picturs/logos/BKSB.OM_BIG.svg" alt="Bank Sohar" class="max-h-8 max-w-[130px] object-contain opacity-80 dark:opacity-90 dark:brightness-0 dark:invert transition-opacity duration-300 hover:opacity-100">
+              </div>
+              <div class="px-6 py-4 rounded-xl glass-panel border border-white/60 dark:border-white/5 shadow-sm min-w-[180px] h-16 flex items-center justify-center bg-white/40 dark:bg-white/5 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer">
+                <img src="assets/picturs/logos/NBOB.OM_BIG.svg" alt="NBO" class="max-h-8 max-w-[130px] object-contain opacity-80 dark:opacity-90 dark:brightness-0 dark:invert transition-opacity duration-300 hover:opacity-100">
+              </div>
+              <div class="px-6 py-4 rounded-xl glass-panel border border-white/60 dark:border-white/5 shadow-sm min-w-[180px] h-16 flex items-center justify-center bg-white/40 dark:bg-white/5 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer">
+                <img src="assets/picturs/logos/OQGN.OM.svg" alt="OQGN" class="max-h-8 max-w-[130px] object-contain opacity-80 dark:opacity-90 dark:brightness-0 dark:invert transition-opacity duration-300 hover:opacity-100">
+              </div>
+              <div class="px-6 py-4 rounded-xl glass-panel border border-white/60 dark:border-white/5 shadow-sm min-w-[180px] h-16 flex items-center justify-center bg-white/40 dark:bg-white/5 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer">
+                <img src="assets/picturs/logos/OTEL.OM.svg" alt="Omantel" class="max-h-8 max-w-[130px] object-contain opacity-80 dark:opacity-90 dark:brightness-0 dark:invert transition-opacity duration-300 hover:opacity-100">
+              </div>
             </div>
-
+ 
             <!-- Set 2 (Duplicate for wrap) -->
             <div class="flex items-center space-x-8" aria-hidden="true">
-              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-moci">Ministry Of Commerce</div>
-              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-pdo">Petroleum Development Oman</div>
-              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-sezad">SEZAD Authority</div>
-              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-ram">Royal Academy of Management</div>
-              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-ahps">Al Haditha Petroleum</div>
-              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-zubair">Zubair Corporation</div>
-              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-seeh">Seeh Al Sarya</div>
-            </div>
+              <div class="px-6 py-4 rounded-xl glass-panel border border-white/60 dark:border-white/5 shadow-sm min-w-[180px] h-16 flex items-center justify-center bg-white/40 dark:bg-white/5 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer">
+                <img src="assets/picturs/logos/ABOB.OM_BIG.svg" alt="Ahli Bank" class="max-h-8 max-w-[130px] object-contain opacity-80 dark:opacity-90 dark:brightness-0 dark:invert transition-opacity duration-300 hover:opacity-100">
+              </div>
+              <div class="px-6 py-4 rounded-xl glass-panel border border-white/60 dark:border-white/5 shadow-sm min-w-[180px] h-16 flex items-center justify-center bg-white/40 dark:bg-white/5 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer">
+                <img src="assets/picturs/logos/ASCO.OM_BIG.svg" alt="ASCO" class="max-h-8 max-w-[130px] object-contain opacity-80 dark:opacity-90 dark:brightness-0 dark:invert transition-opacity duration-300 hover:opacity-100">
+              </div>
+              <div class="px-6 py-4 rounded-xl glass-panel border border-white/60 dark:border-white/5 shadow-sm min-w-[180px] h-16 flex items-center justify-center bg-white/40 dark:bg-white/5 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer">
+                <img src="assets/picturs/logos/BKDB.OM_BIG.svg" alt="Bank Dhofar" class="max-h-8 max-w-[130px] object-contain opacity-80 dark:opacity-90 dark:brightness-0 dark:invert transition-opacity duration-300 hover:opacity-100">
+              </div>
+              <div class="px-6 py-4 rounded-xl glass-panel border border-white/60 dark:border-white/5 shadow-sm min-w-[180px] h-16 flex items-center justify-center bg-white/40 dark:bg-white/5 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer">
+                <img src="assets/picturs/logos/BKMB.OM_BIG.svg" alt="Bank Muscat" class="max-h-8 max-w-[130px] object-contain opacity-80 dark:opacity-90 dark:brightness-0 dark:invert transition-opacity duration-300 hover:opacity-100">
+              </div>
+              <div class="px-6 py-4 rounded-xl glass-panel border border-white/60 dark:border-white/5 shadow-sm min-w-[180px] h-16 flex items-center justify-center bg-white/40 dark:bg-white/5 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer">
+                <img src="assets/picturs/logos/BKSB.OM_BIG.svg" alt="Bank Sohar" class="max-h-8 max-w-[130px] object-contain opacity-80 dark:opacity-90 dark:brightness-0 dark:invert transition-opacity duration-300 hover:opacity-100">
+              </div>
+              <div class="px-6 py-4 rounded-xl glass-panel border border-white/60 dark:border-white/5 shadow-sm min-w-[180px] h-16 flex items-center justify-center bg-white/40 dark:bg-white/5 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer">
+                <img src="assets/picturs/logos/NBOB.OM_BIG.svg" alt="NBO" class="max-h-8 max-w-[130px] object-contain opacity-80 dark:opacity-90 dark:brightness-0 dark:invert transition-opacity duration-300 hover:opacity-100">
+              </div>
+              <div class="px-6 py-4 rounded-xl glass-panel border border-white/60 dark:border-white/5 shadow-sm min-w-[180px] h-16 flex items-center justify-center bg-white/40 dark:bg-white/5 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer">
+                <img src="assets/picturs/logos/OQGN.OM.svg" alt="OQGN" class="max-h-8 max-w-[130px] object-contain opacity-80 dark:opacity-90 dark:brightness-0 dark:invert transition-opacity duration-300 hover:opacity-100">
+              </div>
+              <div class="px-6 py-4 rounded-xl glass-panel border border-white/60 dark:border-white/5 shadow-sm min-w-[180px] h-16 flex items-center justify-center bg-white/40 dark:bg-white/5 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:shadow-md cursor-pointer">
+                <img src="assets/picturs/logos/OTEL.OM.svg" alt="Omantel" class="max-h-8 max-w-[130px] object-contain opacity-80 dark:opacity-90 dark:brightness-0 dark:invert transition-opacity duration-300 hover:opacity-100">
+              </div>
+            </div>        </div>
 
           </div>
         </div>
@@ -767,7 +808,7 @@
           <!-- Member 1: Dr. Yousuf -->
           <div class="team-card glass-panel rounded-2xl overflow-hidden border border-slate-200/50 dark:border-white/5 shadow-md hover:shadow-2xl hover:shadow-brand-blue/15 dark:hover:shadow-brand-gold/10 hover:-translate-y-3 hover:scale-[1.03] transition-all duration-300 cursor-pointer flex flex-col h-full">
             <div class="w-full h-64 overflow-hidden relative">
-              <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover" alt="Dr. Yousuf bin Hamed Al Balushi">
+              <img src="https://alroya.om/uploads/images/2020/07/T8hLA.jpeg" class="w-full h-full object-cover" alt="Dr. Yousuf bin Hamed Al Balushi">
               <div class="absolute inset-0 bg-gradient-to-t from-white dark:from-[#0F172A] via-transparent z-10"></div>
             </div>
             <div class="p-6 flex-1 flex flex-col justify-between relative z-20">
@@ -792,7 +833,7 @@
           <!-- Member 2: Muaiyad -->
           <div class="team-card glass-panel rounded-2xl overflow-hidden border border-slate-200/50 dark:border-white/5 shadow-md hover:shadow-2xl hover:shadow-brand-blue/15 dark:hover:shadow-brand-gold/10 hover:-translate-y-3 hover:scale-[1.03] transition-all duration-300 cursor-pointer flex flex-col h-full">
             <div class="w-full h-64 overflow-hidden relative">
-              <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover" alt="Muaiyad Mohammed Al-Busaidi">
+              <img src="https://alroya.om/uploads/images/2020/07/T8hLA.jpeg" class="w-full h-full object-cover" alt="Muaiyad Mohammed Al-Busaidi">
               <div class="absolute inset-0 bg-gradient-to-t from-white dark:from-[#0F172A] via-transparent z-10"></div>
             </div>
             <div class="p-6 flex-1 flex flex-col justify-between relative z-20">
@@ -817,7 +858,7 @@
           <!-- Member 3: Prashant -->
           <div class="team-card glass-panel rounded-2xl overflow-hidden border border-slate-200/50 dark:border-white/5 shadow-md hover:shadow-2xl hover:shadow-brand-blue/15 dark:hover:shadow-brand-gold/10 hover:-translate-y-3 hover:scale-[1.03] transition-all duration-300 cursor-pointer flex flex-col h-full">
             <div class="w-full h-64 overflow-hidden relative">
-              <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover" alt="Prashant Soni">
+              <img src="https://alroya.om/uploads/images/2020/07/T8hLA.jpeg" class="w-full h-full object-cover" alt="Prashant Soni">
               <div class="absolute inset-0 bg-gradient-to-t from-white dark:from-[#0F172A] via-transparent z-10"></div>
             </div>
             <div class="p-6 flex-1 flex flex-col justify-between relative z-20">
@@ -1729,6 +1770,7 @@
       });
     });
 
+
     // 3D Tilt Card Physics Interaction using GSAP
     function init3DTilt() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.innerWidth < 768) {
@@ -1823,7 +1865,7 @@
       });
 
       // 3D rotation reveals on entering sections
-      const sections = ['#about', '#services', '#clients-marquee-section', '#workshops', '#publications', '#contact'];
+      const sections = ['#about', '#services', '#clients-marquee-section', '#workshops', '#publications', '#team', '#contact'];
       sections.forEach(selector => {
         const element = document.querySelector(selector);
         if (!element) return;
@@ -1889,6 +1931,7 @@
         opacity: 0,
         duration: 0.75,
         stagger: 0.5, // 0.5s interval between cards
+        clearProps: "all",
         ease: "power2.out"
       }, 0.5); // Starts exactly at 0.5s after header starts
 
@@ -1943,13 +1986,14 @@
       const teamTl = gsap.timeline({
         scrollTrigger: {
           trigger: "#team",
-          start: "top 85%"
+          start: "top 80%"
         }
       });
       teamTl.from("#team-header", {
         y: 30,
         opacity: 0,
         duration: 0.6,
+        clearProps: "all",
         ease: "power2.out"
       })
       .from("#team-grid > .team-card", {
@@ -1957,6 +2001,7 @@
         opacity: 0,
         duration: 0.7,
         stagger: 0.2,
+        clearProps: "all",
         ease: "power2.out"
       }, "-=0.3");
 
@@ -1979,6 +2024,55 @@
         duration: 0.7,
         ease: "power2.out"
       }, 0.5); // Starts exactly at 0.5s
+
+      // Ambient Background Blobs Scroll Drift
+      gsap.to("#bg-blob-1", {
+        scrollTrigger: {
+          trigger: "body",
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 1.5,
+        },
+        x: "40vw",
+        y: "65vh",
+        scale: 1.3,
+      });
+
+      gsap.to("#bg-blob-2", {
+        scrollTrigger: {
+          trigger: "body",
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 2.0,
+        },
+        x: "-50vw",
+        y: "-75vh",
+        scale: 0.8,
+      });
+
+      gsap.to("#bg-blob-3", {
+        scrollTrigger: {
+          trigger: "body",
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 1.8,
+        },
+        x: "20vw",
+        y: "-45vh",
+        scale: 1.4,
+      });
+
+      // Parallax Grid Scroll Shift
+      gsap.to("#bg-grid-lines", {
+        scrollTrigger: {
+          trigger: "body",
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.8,
+        },
+        yPercent: -15,
+        ease: "none"
+      });
     }
 
     // Tab switcher logic
