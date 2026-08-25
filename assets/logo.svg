@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 120" width="100%" height="100%">
+  <!-- Definitions for gradients and drop shadows -->
+  <defs>
+    <!-- Premium Metallic Gold Gradient -->
+    <linearGradient id="goldGradient" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8a6f27" />
+      <stop offset="35%" stop-color="#D4AF37" />
+      <stop offset="70%" stop-color="#F3E5AB" />
+      <stop offset="100%" stop-color="#AA7C11" />
+    </linearGradient>
+    
+    <!-- Trust Navy Gradient (used for logo text if applicable) -->
+    <linearGradient id="navyGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(10, 10)">
+    <!-- Omani Arch / Gateway Crest -->
+    <g class="logo-crest">
+      <!-- Left arch curve -->
+      <path d="M 30,85 C 30,55 50,30 75,30 C 80,30 85,32 90,35 C 80,45 75,60 75,85 Z" fill="url(#goldGradient)" />
+      
+      <!-- Right arch curve -->
+      <path d="M 120,85 C 120,55 100,30 75,30 C 70,30 65,32 60,35 C 70,45 75,60 75,85 Z" fill="url(#goldGradient)" opacity="0.85" />
+      
+      <!-- Dynamic Center Rising Arch (Growth Arrow combined with Gateway) -->
+      <path d="M 75,15 L 95,45 L 83,45 L 83,85 L 67,85 L 67,45 L 55,45 Z" fill="url(#goldGradient)" />
+      
+      <!-- Base platform line -->
+      <rect x="20" y="88" width="110" height="4" rx="2" fill="url(#goldGradient)" />
+    </g>
+
+    <!-- Company Name Typography -->
+    <!-- "Smart Investment Gateway" (stacked) -->
+    <text x="150" y="38" font-family="'EB Garamond', 'Georgia', serif" font-size="24" font-weight="bold" fill="currentColor" letter-spacing="1">SMART INVESTMENT</text>
+    <text x="150" y="65" font-family="'EB Garamond', 'Georgia', serif" font-size="24" font-weight="bold" fill="currentColor" letter-spacing="1">GATEWAY</text>
+    
+    <!-- Vertical divider -->
+    <line x1="408" y1="20" x2="408" y2="80" stroke="#E2E8F0" stroke-width="2" class="divider" />
+    
+    <!-- "SIG" brand abbreviation -->
+    <text x="425" y="60" font-family="'Lato', sans-serif" font-size="34" font-weight="900" fill="url(#goldGradient)" letter-spacing="2">SIG</text>
+    
+    <!-- Sub-tagline -->
+    <text x="150" y="82" font-family="'Lato', sans-serif" font-size="12" font-weight="500" fill="currentColor" opacity="0.6" letter-spacing="1.5">OMAN | OPENING DOORS FOR OPPORTUNITIES</text>
+  </g>
+</svg>

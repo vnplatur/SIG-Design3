@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Investment Gateway | SIG - Immersive 3D Experience</title>
+  
+  <!-- Font Imports: EB Garamond (authoritative serif) & Lato (clean body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- GSAP & ScrollTrigger Animations CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  
+  <!-- Tailwind Custom Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              navy: '#0B1538',
+              slate: '#1E293B',
+              blue: '#0284C7',
+              gold: '#B45309',
+              goldHover: '#92400E',
+              lightBg: '#F8FAFC',
+              darkBg: '#030712',
+              cardLight: 'rgba(255, 255, 255, 0.75)',
+              cardDark: 'rgba(15, 23, 42, 0.45)',
+              borderLight: 'rgba(255, 255, 255, 0.4)',
+              borderDark: 'rgba(255, 255, 255, 0.08)',
+            }
+          },
+          fontFamily: {
+            serif: ['"EB Garamond"', 'Georgia', 'serif'],
+            sans: ['Lato', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 3D Viewport Setup */
+    .perspective-container {
+      perspective: 1200px;
+      perspective-origin: 50% 50%;
+    }
+    
+    /* 3D Preserved Transforms */
+    .preserve-3d {
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+    }
+    
+    /* 3D Card Hover Base - No transform transitions to avoid GSAP collisions */
+    .tilt-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: box-shadow 0.3s ease;
+    }
+    
+    .tilt-inner {
+      transform: translateZ(15px);
+    }
+    
+    /* Radial Glare Lighting Effect */
+    .tilt-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(255, 255, 255, 0.22) 0%, transparent 60%);
+      mix-blend-mode: overlay;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .tilt-card:hover .tilt-glare {
+      opacity: 1;
+    }
+
+    /* Accessibility focus ring */
+    .focus-ring:focus-visible {
+      outline: 3px solid #0284C7;
+      outline-offset: 2px;
+    }
+
+    /* Light Theme Glassmorphism */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+    .dark .glass-panel {
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Infinite Horizontal Client Ticker */
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes marquee-rtl {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
+    }
+    .animate-marquee {
+      display: inline-flex;
+      animation: marquee 28s linear infinite;
+      width: max-content;
+    }
+    [dir="rtl"] .animate-marquee {
+      animation: marquee-rtl 28s linear infinite;
+    }
+
+    /* Webkit Scrollbar overrides */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    .dark ::-webkit-scrollbar-track {
+      background: #030712;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #1E293B;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B45309;
+    }
+
+    /* Scrolled blue glass background matching the corporate color scheme */
+    .scrolled-blue-navbar {
+      background: rgba(11, 21, 56, 0.75) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    #nav-logo {
+      transition: transform 0.35s ease, height 0.35s ease;
+    }
+  </style>
+</head>
+<body class="font-sans bg-gradient-to-br from-indigo-50/60 via-sky-50/50 to-amber-50/60 text-slate-800 dark:bg-gradient-to-br dark:from-brand-darkBg dark:via-brand-navy dark:to-brand-darkBg dark:text-slate-100 transition-colors duration-300 overflow-x-hidden">
+
+  <!-- Accessibility Skip Link -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-brand-blue text-white px-4 py-2 rounded-md font-bold focus-ring z-50">
+    Skip to Main Content
+  </a>
+
+  <!-- Header Navigation -->
+  <header class="fixed top-0 left-0 right-0 z-40 w-full transition-all duration-300 bg-transparent border-b border-transparent">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-24 flex items-center justify-between transition-all duration-300" id="navbar-container">
+      
+      <!-- Brand Logo Link -->
+      <a href="#" class="flex items-center focus-ring rounded-md py-1" aria-label="Smart Investment Gateway Home">
+        <img src="https://www.omaninvestgateway.com/wp-content/uploads/2021/04/SIG_logo_large_header.svg" alt="Smart Investment Gateway Logo" class="h-16 sm:h-20 w-auto transition-transform duration-300 hover:scale-105" id="nav-logo">
+      </a>
+
+      <!-- Desktop Nav Menu -->
+      <nav class="hidden md:flex space-x-6 lg:space-x-8 items-center" aria-label="Main Navigation">
+        <a href="#about" class="text-sm font-bold text-white hover:text-brand-blue dark:hover:text-brand-gold transition-colors focus-ring p-1 rounded" data-i18n="nav-about">About Us</a>
+        <a href="#services" class="text-sm font-bold text-white hover:text-brand-blue dark:hover:text-brand-gold transition-colors focus-ring p-1 rounded" data-i18n="nav-services">Our Services</a>
+        <a href="#workshops" class="text-sm font-bold text-white hover:text-brand-blue dark:hover:text-brand-gold transition-colors focus-ring p-1 rounded" data-i18n="nav-workshops">Workshops</a>
+        <a href="#publications" class="text-sm font-bold text-white hover:text-brand-blue dark:hover:text-brand-gold transition-colors focus-ring p-1 rounded" data-i18n="nav-insights">Knowledge Hub</a>
+        <a href="#team" class="text-sm font-bold text-white hover:text-brand-blue dark:hover:text-brand-gold transition-colors focus-ring p-1 rounded" data-i18n="nav-team">Our Team</a>
+        <a href="#contact" class="text-sm font-bold text-white hover:text-brand-blue dark:hover:text-brand-gold transition-colors focus-ring p-1 rounded" data-i18n="nav-contact">Contact</a>
+
+        <!-- Vertical Divider -->
+        <span class="h-5 w-px bg-white/20" aria-hidden="true"></span>
+
+        <!-- Theme Mode Toggler -->
+        <button id="theme-toggle" class="p-2 rounded-full text-slate-300 hover:text-white focus-ring" aria-label="Toggle Theme Mode">
+          <!-- Light Mode Icon (Sun) -->
+          <svg class="h-5 w-5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.364l-.707-.707M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <!-- Dark Mode Icon (Moon) -->
+          <svg class="h-5 w-5 dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+
+        <!-- Language Selector -->
+        <button id="lang-toggle" class="px-3 py-1.5 text-xs font-bold border border-white/20 hover:bg-white/10 rounded-md text-white transition-colors focus-ring" aria-label="Switch Language to Arabic">
+          العربية
+        </button>
+
+        <!-- Primary CTA Button -->
+        <a href="#contact" class="inline-flex items-center justify-center px-4 py-2.5 text-sm font-bold text-white bg-brand-blue rounded-md shadow-md hover:bg-brand-goldHover transition-all focus-ring" data-i18n="cta-inquire">
+          Inquire Now
+        </a>
+      </nav>
+
+      <!-- Mobile Nav Toggle -->
+      <div class="flex items-center space-x-4 md:hidden">
+        <!-- Theme Toggler for Mobile -->
+        <button id="theme-toggle-mobile" class="p-2 rounded-full text-slate-300 hover:text-white focus-ring" aria-label="Toggle Theme Mode">
+          <svg class="h-5 w-5 dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.364l-.707-.707M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <svg class="h-5 w-5 dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+
+        <button id="lang-toggle-mobile" class="px-2 py-1 text-xs font-bold border border-white/20 hover:bg-white/10 rounded-md text-white focus-ring">
+          العربية
+        </button>
+
+        <button id="mobile-menu-btn" class="p-2 rounded-md hover:bg-white/10 text-white focus-ring" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle Mobile Main Menu">
+          <svg id="hamburger-icon" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+          <svg id="close-icon" class="h-6 w-6 hidden text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 dark:border-white/5 bg-white dark:bg-brand-navy px-4 pt-2 pb-6 space-y-3 transition-all duration-300" aria-label="Mobile Navigation Menu">
+      <a href="#about" class="block py-2 text-base font-semibold hover:text-brand-blue dark:hover:text-brand-gold focus-ring rounded" data-i18n="nav-about">About Us</a>
+      <a href="#services" class="block py-2 text-base font-semibold hover:text-brand-blue dark:hover:text-brand-gold focus-ring rounded" data-i18n="nav-services">Our Services</a>
+      <a href="#workshops" class="block py-2 text-base font-semibold hover:text-brand-blue dark:hover:text-brand-gold focus-ring rounded" data-i18n="nav-workshops">Workshops</a>
+      <a href="#publications" class="block py-2 text-base font-semibold hover:text-brand-blue dark:hover:text-brand-gold focus-ring rounded" data-i18n="nav-insights">Knowledge Hub</a>
+      <a href="#team" class="block py-2 text-base font-semibold hover:text-brand-blue dark:hover:text-brand-gold focus-ring rounded" data-i18n="nav-team">Our Team</a>
+      <a href="#contact" class="block py-2 text-base font-semibold hover:text-brand-blue dark:hover:text-brand-gold focus-ring rounded" data-i18n="nav-contact">Contact</a>
+      <a href="#contact" class="block w-full text-center px-4 py-2.5 text-base font-bold text-white bg-brand-blue rounded-md shadow" data-i18n="cta-inquire">Inquire Now</a>
+    </div>
+  </header>
+
+  <!-- Hero Video Backdrop Section -->
+  <section class="relative h-[95vh] w-full bg-slate-950 overflow-hidden flex items-center z-10" aria-label="Introduction Video Frame">
+    
+    <!-- Background Looping Video -->
+    <div class="absolute inset-0 z-0 h-full w-full">
+      <video autoplay muted loop playsinline class="h-full w-full object-cover scale-[1.05]" id="hero-bg-video">
+        <source src="https://www.omaninvestgateway.com/wp-content/uploads/2021/04/video-4.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+      <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/60 to-slate-950/50 z-0"></div>
+    </div>
+
+    <!-- Hero Content overlay -->
+    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white space-y-6 pt-28">
+      
+      <div class="mx-auto flex justify-center mb-4">
+        <span class="px-3 py-1 text-xs font-bold tracking-widest text-brand-gold border border-brand-gold/30 bg-brand-gold/5 rounded-full uppercase" data-i18n="hero-kicker">
+          Oman Economic Gateway
+        </span>
+      </div>
+
+      <div class="glass-panel p-8 sm:p-12 rounded-2xl shadow-2xl relative overflow-hidden transition-all duration-300 hover:border-brand-blue/20" id="hero-glass-box">
+        <div class="absolute -top-10 -left-10 w-40 h-40 bg-brand-blue/15 rounded-full blur-3xl"></div>
+        
+        <h1 id="hero-title" class="font-serif text-3xl sm:text-5xl md:text-6xl font-bold leading-tight tracking-tight text-white relative z-10" data-i18n="hero-slide-1">
+          Activating strategies for investment and growth.
+        </h1>
+        
+        <p class="text-slate-200 text-sm sm:text-lg max-w-3xl mx-auto mt-6 relative z-10 leading-relaxed" data-i18n="hero-subtitle-default">
+          Aligning deep economic insight with national objectives to support FDI navigation, strategic planning, and executive training.
+        </p>
+
+        <!-- Slogan Navigation Dots -->
+        <div class="flex justify-center space-x-2.5 rtl:space-x-reverse mt-8 relative z-10" id="hero-dots">
+          <button class="h-3 w-3 rounded-full bg-brand-gold transition-all duration-300 focus-ring" aria-label="Go to Slogan 1" aria-current="true"></button>
+          <button class="h-3 w-3 rounded-full bg-white/30 transition-all duration-300 focus-ring" aria-label="Go to Slogan 2"></button>
+          <button class="h-3 w-3 rounded-full bg-white/30 transition-all duration-300 focus-ring" aria-label="Go to Slogan 3"></button>
+          <button class="h-3 w-3 rounded-full bg-white/30 transition-all duration-300 focus-ring" aria-label="Go to Slogan 4"></button>
+        </div>
+      </div>
+
+      <!-- Action Paths -->
+      <div class="flex flex-wrap justify-center gap-4 pt-4">
+        <a href="#services" class="px-8 py-3.5 rounded-lg bg-brand-blue hover:bg-brand-blue/90 font-bold shadow-lg transition-transform duration-200 hover:-translate-y-0.5 focus-ring text-white" data-i18n="hero-cta-primary">
+          Explore Services
+        </a>
+        <a href="#contact" class="px-8 py-3.5 rounded-lg border border-white/20 hover:bg-white hover:text-slate-900 font-bold transition-all focus-ring text-white" data-i18n="hero-cta-secondary">
+          Request Consultation
+        </a>
+      </div>
+
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 text-center animate-bounce flex flex-col items-center">
+      <span class="text-[10px] font-bold tracking-widest text-slate-300 uppercase mb-1">Scroll for depth</span>
+      <svg class="h-5 w-5 text-brand-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7-7-7"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 3D Perspective Body Container -->
+  <main id="main-content" class="w-full perspective-container overflow-hidden relative z-20 space-y-10 py-6">
+    
+    <!-- About / Introduction Section -->
+    <section id="about" class="py-6 transition-colors duration-300 preserve-3d" aria-labelledby="about-heading">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="glass-panel p-8 sm:p-12 rounded-2xl shadow-xl shadow-slate-100/50 dark:shadow-none grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          
+          <!-- Left Column (Text block) -->
+          <div class="lg:col-span-7 space-y-6" id="about-left-col">
+            <span class="text-brand-gold text-xs font-bold tracking-widest uppercase" data-i18n="about-kicker">Who We Are</span>
+            <h2 id="about-heading" class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-brand-navy dark:text-white" data-i18n="about-title">
+              We turn strategy, research, and investment insight into measurable impact.
+            </h2>
+            <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed" data-i18n="about-description">
+              Smart Investment Gateway (SIG) is an Omani economic consultancy and advisory firm based in Muscat. Led by regional economist Dr. Yousuf Hamed Al Balushi, SIG assists global enterprises, institutional investors, and government bodies with economic advisory, market entry, ESG transformation, feasibility studies, and executive capacity-building programs, fully aligned with Oman Vision 2040.
+            </p>
+            <div class="flex items-center space-x-4 space-x-reverse">
+              <div class="flex -space-x-2">
+                <div class="h-10 w-10 rounded-full border-2 border-white bg-brand-gold flex items-center justify-center font-bold text-white text-xs" aria-hidden="true">YB</div>
+              </div>
+              <div>
+                <p class="text-sm font-bold text-brand-navy dark:text-white">Dr. Yousuf bin Hamed Al Balushi</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="about-author-role">Founder & CEO, Former Senior Official (IMF & Central Bank of Oman)</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column (Credential Stats) -->
+          <div class="lg:col-span-5 grid grid-cols-1 gap-6" id="about-right-col">
+            
+            <div class="tilt-card relative overflow-hidden p-6 rounded-xl glass-panel shadow-lg hover:border-brand-blue/30 transition-shadow duration-300 group">
+              <div class="tilt-glare"></div>
+              <div class="tilt-inner space-y-1">
+                <div class="font-serif text-4xl lg:text-5xl font-extrabold text-brand-blue dark:text-brand-gold mb-1" id="stat-feasibility">50+</div>
+                <p class="text-sm font-bold text-brand-navy dark:text-white" data-i18n="stat-feasibility-label">Feasibility & Pre-Feasibility Studies</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="stat-feasibility-desc">Completed for sovereign, semi-government and private sectors.</p>
+              </div>
+            </div>
+            
+            <div class="tilt-card relative overflow-hidden p-6 rounded-xl glass-panel shadow-lg hover:border-brand-blue/30 transition-shadow duration-300 group">
+              <div class="tilt-glare"></div>
+              <div class="tilt-inner space-y-1">
+                <div class="font-serif text-4xl lg:text-5xl font-extrabold text-brand-blue dark:text-brand-gold mb-1" id="stat-advisory">100+</div>
+                <p class="text-sm font-bold text-brand-navy dark:text-white" data-i18n="stat-advisory-label">Advisory Engagements</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="stat-advisory-desc">Providing market entry, legal navigation, and local partnering advisory.</p>
+              </div>
+            </div>
+
+            <div class="tilt-card relative overflow-hidden p-6 rounded-xl glass-panel shadow-lg hover:border-brand-blue/30 transition-shadow duration-300 group">
+              <div class="tilt-glare"></div>
+              <div class="tilt-inner space-y-1">
+                <div class="font-serif text-4xl lg:text-5xl font-extrabold text-brand-blue dark:text-brand-gold mb-1" id="stat-trained">500+</div>
+                <p class="text-sm font-bold text-brand-navy dark:text-white" data-i18n="stat-trained-label">Executive Officers Trained</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="stat-trained-desc">Through specialized FDI training, strategy execution, and economic media.</p>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Bento-style Grid Section -->
+    <section id="services" class="py-6 transition-colors duration-300 preserve-3d" aria-labelledby="services-heading">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Header -->
+        <div class="text-center max-w-3xl mx-auto mb-12 space-y-4" id="services-header">
+          <span class="text-brand-blue dark:text-brand-gold text-xs font-bold tracking-widest uppercase" data-i18n="services-kicker">Core Capabilities</span>
+          <h2 id="services-heading" class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-brand-navy dark:text-white" data-i18n="services-title">
+            Our Advisory Services
+          </h2>
+          <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base" data-i18n="services-subtitle">
+            We deliver actionable strategies and advisory to governments and the private sector, helping organisations make informed decisions and build sustainable models.
+          </p>
+        </div>
+
+        <!-- Bento Grid Layout with Card Images -->
+        <div class="grid grid-cols-1 md:grid-cols-6 gap-6" id="services-bento-grid">
+          
+          <!-- Bento Card 1: FDI -->
+          <div class="tilt-card service-card text-left flex flex-col rounded-2xl glass-panel shadow-lg hover:shadow-2xl focus-ring md:col-span-3 relative overflow-hidden group cursor-pointer h-full w-full" data-service="fdi" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">
+            <div class="w-full h-48 overflow-hidden relative z-0">
+              <img src="https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="FDI Global Finance Concept">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#F8FAFC] dark:from-[#0F172A] via-transparent z-10"></div>
+            </div>
+            <div class="tilt-glare"></div>
+            <div class="tilt-inner flex flex-col h-full z-20 p-6 flex-1">
+              <h3 class="text-2xl font-bold text-brand-navy dark:text-white group-hover:text-brand-blue dark:group-hover:text-brand-gold transition-colors mb-2" data-i18n="serv-fdi-title">
+                Investment Promotion & FDI
+              </h3>
+              <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-6" data-i18n="serv-fdi-desc">
+                Supporting governments and businesses in attracting and securing quality investments. From investor targeting to sector positioning, we help translate opportunities into bankable, investor-ready proposals.
+              </p>
+              <span class="mt-auto text-xs font-bold text-brand-blue dark:text-brand-gold flex items-center" data-i18n="serv-more-btn">
+                Learn More 
+                <svg class="h-3.5 w-3.5 ml-1 rtl:mr-1 rtl:ml-0 transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <!-- Bento Card 2: Training -->
+          <div class="tilt-card service-card text-left flex flex-col rounded-2xl glass-panel shadow-lg hover:shadow-2xl focus-ring md:col-span-3 relative overflow-hidden group cursor-pointer h-full w-full" data-service="training" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">
+            <div class="w-full h-48 overflow-hidden relative z-0">
+              <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Executive Seminars and Training">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#F8FAFC] dark:from-[#0F172A] via-transparent z-10"></div>
+            </div>
+            <div class="tilt-glare"></div>
+            <div class="tilt-inner flex flex-col h-full z-20 p-6 flex-1">
+              <h3 class="text-2xl font-bold text-brand-navy dark:text-white group-hover:text-brand-blue dark:group-hover:text-brand-gold transition-colors mb-2" data-i18n="serv-training-title">
+                Capability Building & Training
+              </h3>
+              <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-6" data-i18n="serv-training-desc">
+                Building institutional and executive capabilities through targeted programs. Strengthening strategic thinking, FDI navigation skills, and corporate communication for government and corporate leaders.
+              </p>
+              <span class="mt-auto text-xs font-bold text-brand-blue dark:text-brand-gold flex items-center" data-i18n="serv-more-btn">
+                Learn More 
+                <svg class="h-3.5 w-3.5 ml-1 rtl:mr-1 rtl:ml-0 transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <!-- Bento Card 3: Intelligence -->
+          <div class="tilt-card service-card text-left flex flex-col rounded-2xl glass-panel shadow-lg hover:shadow-2xl focus-ring md:col-span-2 relative overflow-hidden group cursor-pointer h-full w-full" data-service="intelligence" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">
+            <div class="w-full h-44 overflow-hidden relative z-0">
+              <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Economic intelligence charts">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#F8FAFC] dark:from-[#0F172A] via-transparent z-10"></div>
+            </div>
+            <div class="tilt-glare"></div>
+            <div class="tilt-inner flex flex-col h-full z-20 p-6 flex-1">
+              <h3 class="text-xl font-bold text-brand-navy dark:text-white group-hover:text-brand-blue dark:group-hover:text-brand-gold transition-colors mb-2" data-i18n="serv-intel-title">
+                Economic Intelligence
+              </h3>
+              <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed mb-6" data-i18n="serv-intel-desc">
+                Providing data-driven insights. Feasibility studies and economic research combine financial models and policy reviews.
+              </p>
+              <span class="mt-auto text-xs font-bold text-brand-blue dark:text-brand-gold flex items-center" data-i18n="serv-more-btn">
+                Learn More 
+                <svg class="h-3.5 w-3.5 ml-1 rtl:mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <!-- Bento Card 4: ESG -->
+          <div class="tilt-card service-card text-left flex flex-col rounded-2xl glass-panel shadow-lg hover:shadow-2xl focus-ring md:col-span-2 relative overflow-hidden group cursor-pointer h-full w-full" data-service="esg" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">
+            <div class="w-full h-44 overflow-hidden relative z-0">
+              <img src="https://images.unsplash.com/photo-1506084868230-bb9d95c24759?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="ESG Green Concept">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#F8FAFC] dark:from-[#0F172A] via-transparent z-10"></div>
+            </div>
+            <div class="tilt-glare"></div>
+            <div class="tilt-inner flex flex-col h-full z-20 p-6 flex-1">
+              <h3 class="text-xl font-bold text-brand-navy dark:text-white group-hover:text-brand-blue dark:group-hover:text-brand-gold transition-colors mb-2" data-i18n="serv-esg-title">
+                Sustainability & ESG
+              </h3>
+              <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed mb-6" data-i18n="serv-esg-desc">
+                Decarbonisation roadmaps and carbon accounting tool mappings fully aligned with CMA & Oman Vision 2040.
+              </p>
+              <span class="mt-auto text-xs font-bold text-brand-blue dark:text-brand-gold flex items-center" data-i18n="serv-more-btn">
+                Learn More 
+                <svg class="h-3.5 w-3.5 ml-1 rtl:mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <!-- Bento Card 5: Corporate Strategy -->
+          <div class="tilt-card service-card text-left flex flex-col rounded-2xl glass-panel shadow-lg hover:shadow-2xl focus-ring md:col-span-2 relative overflow-hidden group cursor-pointer h-full w-full" data-service="strategy" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">
+            <div class="w-full h-44 overflow-hidden relative z-0">
+              <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Strategic consulting boards">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#F8FAFC] dark:from-[#0F172A] via-transparent z-10"></div>
+            </div>
+            <div class="tilt-glare"></div>
+            <div class="tilt-inner flex flex-col h-full z-20 p-6 flex-1">
+              <h3 class="text-xl font-bold text-brand-navy dark:text-white group-hover:text-brand-blue dark:group-hover:text-brand-gold transition-colors mb-2" data-i18n="serv-strategy-title">
+                Corporate Strategy
+              </h3>
+              <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed mb-6" data-i18n="serv-strategy-desc">
+                Guiding expansion, corporate restructuring, cost containment plans, and local joint-venture integrations.
+              </p>
+              <span class="mt-auto text-xs font-bold text-brand-blue dark:text-brand-gold flex items-center" data-i18n="serv-more-btn">
+                Learn More 
+                <svg class="h-3.5 w-3.5 ml-1 rtl:mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <!-- Bento Card 6: M&A (Bleed layout) -->
+          <div class="tilt-card service-card text-left flex flex-col rounded-2xl glass-panel shadow-lg hover:shadow-2xl focus-ring md:col-span-6 relative overflow-hidden group cursor-pointer h-full w-full" data-service="ma" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">
+            <div class="w-full h-48 overflow-hidden relative z-0">
+              <img src="https://images.unsplash.com/photo-1573186350299-8643277d9f97?q=80&w=1200&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Handshake corporate agreement M&A">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#F8FAFC] dark:from-[#0F172A] via-transparent z-10"></div>
+            </div>
+            <div class="tilt-glare"></div>
+            <div class="tilt-inner flex flex-col md:flex-row md:items-center justify-between w-full z-20 p-6 flex-1 gap-6">
+              <div class="space-y-2 max-w-3xl">
+                <h3 class="text-2xl font-bold text-brand-navy dark:text-white group-hover:text-brand-blue dark:group-hover:text-brand-gold transition-colors" data-i18n="serv-ma-title">
+                  M&A, Due Diligence & Financial Advisory
+                </h3>
+                <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed" data-i18n="serv-ma-desc">
+                  Providing commercial due diligence, asset valuation, fundraising options, joint venture mappings, and transaction advisory to mitigate risks and lock in value.
+                </p>
+              </div>
+              <span class="text-xs font-bold text-brand-blue dark:text-brand-gold flex items-center shrink-0 self-end md:self-center" data-i18n="serv-more-btn">
+                Learn More 
+                <svg class="h-3.5 w-3.5 ml-1 rtl:mr-1 rtl:ml-0 transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Infinite Scrolling Client Logo Marquee -->
+    <section class="py-6 bg-white/40 dark:bg-slate-900/40 border-t border-b border-slate-200/50 dark:border-white/5 transition-colors duration-300 preserve-3d" aria-labelledby="clients-heading" id="clients-marquee-section">
+      <div class="w-full text-center">
+        <span class="text-brand-blue dark:text-brand-gold text-xs font-bold tracking-widest uppercase mb-2 block" data-i18n="clients-kicker">Tried & Tested</span>
+        <h2 id="clients-heading" class="font-serif text-2xl font-bold text-brand-navy dark:text-white mb-6" data-i18n="clients-title">Trusted by Leading Institutions</h2>
+        
+        <!-- Infinite Marquee Track -->
+        <div class="relative w-full overflow-hidden py-4" style="perspective: 1000px; transform-style: preserve-3d; mask-image: linear-gradient(to right, transparent, block 15%, block 85%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, block 15%, block 85%, transparent);">
+          <div class="flex space-x-8 animate-marquee hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]" id="marquee-track" style="transform: rotateX(8deg) rotateY(-2deg);">
+            
+            <!-- Set 1 -->
+            <div class="flex items-center space-x-8">
+              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-moci">Ministry Of Commerce</div>
+              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-pdo">Petroleum Development Oman</div>
+              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-sezad">SEZAD Authority</div>
+              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-ram">Royal Academy of Management</div>
+              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-ahps">Al Haditha Petroleum</div>
+              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-zubair">Zubair Corporation</div>
+              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-seeh">Seeh Al Sarya</div>
+            </div>
+
+            <!-- Set 2 (Duplicate for wrap) -->
+            <div class="flex items-center space-x-8" aria-hidden="true">
+              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-moci">Ministry Of Commerce</div>
+              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-pdo">Petroleum Development Oman</div>
+              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-sezad">SEZAD Authority</div>
+              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-ram">Royal Academy of Management</div>
+              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-ahps">Al Haditha Petroleum</div>
+              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-zubair">Zubair Corporation</div>
+              <div class="px-6 py-4 rounded-xl glass-panel font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-300 border border-white/60 shadow-sm min-w-[200px]" data-i18n="logo-seeh">Seeh Al Sarya</div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Workshops Selector Section -->
+    <section id="workshops" class="py-6 transition-colors duration-300 preserve-3d" aria-labelledby="workshops-heading">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="text-center max-w-3xl mx-auto mb-12 space-y-4">
+          <span class="text-brand-blue dark:text-brand-gold text-xs font-bold tracking-widest uppercase">Executive Education</span>
+          <h2 id="workshops-heading" class="font-serif text-3xl sm:text-4xl font-bold text-brand-navy dark:text-white" data-i18n="workshops-title">Capacity Building Workshops</h2>
+          <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base" data-i18n="workshops-subtitle">
+            Strengthening strategic skills, FDI attraction methodologies, and economic media competency for public and private sector leaders.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          <!-- Tab Links -->
+          <div class="lg:col-span-4 flex lg:flex-col overflow-x-auto lg:overflow-x-visible border-b lg:border-b-0 lg:border-r rtl:lg:border-r-0 rtl:lg:border-l border-slate-200 dark:border-white/10 pb-2 lg:pb-0 font-bold" role="tablist" aria-label="Workshop programs" id="workshops-left-col">
+            <button class="tab-btn px-6 py-4 text-sm font-bold text-brand-blue dark:text-brand-gold border-b-2 lg:border-b-0 lg:border-r-4 rtl:lg:border-r-0 rtl:lg:border-l-4 border-brand-blue dark:border-brand-gold whitespace-nowrap lg:whitespace-normal text-left rtl:text-right w-full transition-all focus-ring" role="tab" aria-selected="true" aria-controls="workshop-tabpanel-1" id="workshop-tab-1">
+              FDI Training - Salalah
+            </button>
+            <button class="tab-btn px-6 py-4 text-sm font-bold text-slate-500 dark:text-slate-400 border-b-2 lg:border-b-0 lg:border-r-4 rtl:lg:border-r-0 rtl:lg:border-l-4 border-transparent whitespace-nowrap lg:whitespace-normal text-left rtl:text-right w-full transition-all focus-ring" role="tab" aria-selected="false" aria-controls="workshop-tabpanel-2" id="workshop-tab-2" tabindex="-1">
+              FDI Training - Muscat
+            </button>
+            <button class="tab-btn px-6 py-4 text-sm font-bold text-slate-500 dark:text-slate-400 border-b-2 lg:border-b-0 lg:border-r-4 rtl:lg:border-r-0 rtl:lg:border-l-4 border-transparent whitespace-nowrap lg:whitespace-normal text-left rtl:text-right w-full transition-all focus-ring" role="tab" aria-selected="false" aria-controls="workshop-tabpanel-3" id="workshop-tab-3" tabindex="-1">
+              Economic Media Program
+            </button>
+            <button class="tab-btn px-6 py-4 text-sm font-bold text-slate-500 dark:text-slate-400 border-b-2 lg:border-b-0 lg:border-r-4 rtl:lg:border-r-0 rtl:lg:border-l-4 border-transparent whitespace-nowrap lg:whitespace-normal text-left rtl:text-right w-full transition-all focus-ring" role="tab" aria-selected="false" aria-controls="workshop-tabpanel-4" id="workshop-tab-4" tabindex="-1">
+              Strategy Execution Program
+            </button>
+          </div>
+
+          <!-- Tab Content Display -->
+          <div class="lg:col-span-8 glass-panel p-8 rounded-2xl shadow-xl shadow-slate-100/50 dark:shadow-none min-h-[380px] relative overflow-hidden" id="workshops-right-col">
+            <div id="workshops-content-box" class="w-full h-full">
+              <!-- Panel 1 -->
+              <div id="workshop-tabpanel-1" role="tabpanel" aria-labelledby="workshop-tab-1" class="tab-content block">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                  <div class="md:col-span-7 space-y-6">
+                    <h3 class="font-serif text-2xl font-bold text-brand-navy dark:text-white" data-i18n="workshop-1-title">Specialized FDI Training - Salalah</h3>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n="workshop-1-desc">
+                      An intensive capacity building initiative held in Dhofar focusing on practical mechanisms for investor targeting, investment packaging, and utilizing Dhofar's strategic logistical proximity (Salalah Port, Free Zone) to lock in FDI.
+                    </p>
+                    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                      <li class="flex items-center space-x-2">
+                        <svg class="h-4 w-4 text-brand-blue dark:text-brand-gold shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        <span data-i18n="workshop-1-pt-1">Investor profiling & target matching methodologies.</span>
+                      </li>
+                    </ul>
+                    <a href="#contact" class="inline-flex items-center text-sm font-bold text-brand-blue dark:text-brand-gold hover:underline mt-4" data-i18n="workshop-inquire-btn">
+                      Inquire about this program &rarr;
+                    </a>
+                  </div>
+                  <div class="md:col-span-5 hidden md:block rounded-xl overflow-hidden shadow-md h-56 relative group">
+                    <img src="https://images.unsplash.com/photo-1590001155093-a3c66ab0c3ff?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Salalah Coastal Logistics View">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Panel 2 -->
+              <div id="workshop-tabpanel-2" role="tabpanel" aria-labelledby="workshop-tab-2" class="tab-content hidden">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                  <div class="md:col-span-7 space-y-6">
+                    <h3 class="font-serif text-2xl font-bold text-brand-navy dark:text-white" data-i18n="workshop-2-title">Strategic FDI Navigation Program - Muscat</h3>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n="workshop-2-desc">
+                      Organised at the capital, this program targets senior officers within ministries, special economic zones, and investment promotion teams, bridging global FDI trends with Oman's regulatory ease of doing business.
+                    </p>
+                    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                      <li class="flex items-center space-x-2">
+                        <svg class="h-4 w-4 text-brand-blue dark:text-brand-gold shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        <span data-i18n="workshop-2-pt-1">Global supply chains & investment diversification trends.</span>
+                      </li>
+                    </ul>
+                    <a href="#contact" class="inline-flex items-center text-sm font-bold text-brand-blue dark:text-brand-gold hover:underline mt-4" data-i18n="workshop-inquire-btn">
+                      Inquire about this program &rarr;
+                    </a>
+                  </div>
+                  <div class="md:col-span-5 hidden md:block rounded-xl overflow-hidden shadow-md h-56 relative group">
+                    <img src="https://images.unsplash.com/photo-1541872703-74c5e44368f9?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Muscat Capital City Architecture">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Panel 3 -->
+              <div id="workshop-tabpanel-3" role="tabpanel" aria-labelledby="workshop-tab-3" class="tab-content hidden">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                  <div class="md:col-span-7 space-y-6">
+                    <h3 class="font-serif text-2xl font-bold text-brand-navy dark:text-white" data-i18n="workshop-3-title">Economic Media & Corporate Communication</h3>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n="workshop-3-desc">
+                      An executive program designed for communication specialists and media leaders. It provides strategies to communicate economic goals, translate complex financial directives, and write messages aligning with national transformation programs.
+                    </p>
+                    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                      <li class="flex items-center space-x-2">
+                        <svg class="h-4 w-4 text-brand-blue dark:text-brand-gold shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        <span data-i18n="workshop-3-pt-1">Translating macroeconomic metrics for public perception.</span>
+                      </li>
+                    </ul>
+                    <a href="#contact" class="inline-flex items-center text-sm font-bold text-brand-blue dark:text-brand-gold hover:underline mt-4" data-i18n="workshop-inquire-btn">
+                      Inquire about this program &rarr;
+                    </a>
+                  </div>
+                  <div class="md:col-span-5 hidden md:block rounded-xl overflow-hidden shadow-md h-56 relative group">
+                    <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Digital Media Broadcast Concept">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Panel 4 -->
+              <div id="workshop-tabpanel-4" role="tabpanel" aria-labelledby="workshop-tab-4" class="tab-content hidden">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                  <div class="md:col-span-7 space-y-6">
+                    <h3 class="font-serif text-2xl font-bold text-brand-navy dark:text-white" data-i18n="workshop-4-title">Capacity Program for Strategy Execution</h3>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n="workshop-4-desc">
+                      Bridging planning and results. This workshop outlines framework mappings, Key Performance Indicators (KPIs), operational audits, and risk assessment methodologies required for executing large-scale organizational strategies.
+                    </p>
+                    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                      <li class="flex items-center space-x-2">
+                        <svg class="h-4 w-4 text-brand-blue dark:text-brand-gold shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        <span data-i18n="workshop-4-pt-1">Balanced Scorecard (BSC) & KPI mapping metrics.</span>
+                      </li>
+                    </ul>
+                    <a href="#contact" class="inline-flex items-center text-sm font-bold text-brand-blue dark:text-brand-gold hover:underline mt-4" data-i18n="workshop-inquire-btn">
+                      Inquire about this program &rarr;
+                    </a>
+                  </div>
+                  <div class="md:col-span-5 hidden md:block rounded-xl overflow-hidden shadow-md h-56 relative group">
+                    <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="Strategic execution plans board">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Knowledge Hub Section with Dynamic Showcase Layout -->
+    <section id="publications" class="py-6 transition-colors duration-300 preserve-3d" aria-labelledby="insights-heading">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12" id="publications-header">
+          <div class="space-y-4">
+            <span class="text-brand-blue dark:text-brand-gold text-xs font-bold tracking-widest uppercase">Expert Perspectives</span>
+            <h2 id="insights-heading" class="font-serif text-3xl sm:text-4xl font-bold text-brand-navy dark:text-white" data-i18n="insights-title">Publications & Insights</h2>
+          </div>
+          <a href="https://www.omanobserver.om/author/1678/dr-yousuf-bin-hamed-al-balushi" target="_blank" rel="noopener noreferrer" class="mt-4 md:mt-0 text-sm font-bold text-brand-blue dark:text-brand-gold flex items-center hover:underline focus-ring p-1 rounded" data-i18n="insights-all-btn">
+            View All Column Articles
+            <svg class="h-4 w-4 ml-1 rtl:mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+            </svg>
+          </a>
+        </div>
+
+        <!-- Showcase Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" id="publications-showcase">
+          
+          <!-- Left Side: Featured Article -->
+          <div class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden shadow-xl" id="featured-article-box">
+            <!-- Dynamically Loaded -->
+          </div>
+
+          <!-- Right Side: Selector List -->
+          <div class="lg:col-span-5 flex flex-col space-y-4" id="publications-list-col">
+            <!-- Dynamically Loaded -->
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Team Members Section -->
+    <section id="team" class="py-16 transition-colors duration-300 preserve-3d" aria-labelledby="team-heading">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Header -->
+        <div class="text-center max-w-3xl mx-auto mb-16 space-y-4" id="team-header">
+          <span class="text-brand-blue dark:text-brand-gold text-xs font-bold tracking-widest uppercase" data-i18n="team-kicker">Expert Advisors</span>
+          <h2 id="team-heading" class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-brand-navy dark:text-white" data-i18n="team-title">
+            Our Leadership & Advisors
+          </h2>
+          <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base" data-i18n="team-subtitle">
+            Meet the experienced economists, analysts, and strategists behind Smart Investment Gateway.
+          </p>
+        </div>
+
+        <!-- Team Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="team-grid">
+          
+          <!-- Member 1: Dr. Yousuf -->
+          <div class="team-card glass-panel rounded-2xl overflow-hidden border border-slate-200/50 dark:border-white/5 shadow-md hover:shadow-2xl hover:shadow-brand-blue/15 dark:hover:shadow-brand-gold/10 hover:-translate-y-3 hover:scale-[1.03] transition-all duration-300 cursor-pointer flex flex-col h-full">
+            <div class="w-full h-64 overflow-hidden relative">
+              <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover" alt="Dr. Yousuf bin Hamed Al Balushi">
+              <div class="absolute inset-0 bg-gradient-to-t from-white dark:from-[#0F172A] via-transparent z-10"></div>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between relative z-20">
+              <div>
+                <h3 class="text-xl font-bold text-brand-navy dark:text-white mb-1" data-i18n="team-member-1-name">Dr. Yousuf bin Hamed Al Balushi</h3>
+                <p class="text-xs font-bold text-brand-blue dark:text-brand-gold mb-3 uppercase tracking-wider" data-i18n="team-member-1-role">Founder & CEO / Principal Economist</p>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6" data-i18n="team-member-1-desc">
+                  Former senior official at the IMF, Central Bank of Oman, and Supreme Council for Planning (Oman Vision 2040).
+                </p>
+              </div>
+              <div class="flex items-center space-x-3 rtl:space-x-reverse mt-auto">
+                <a href="#" class="text-slate-400 hover:text-brand-blue dark:hover:text-brand-gold transition-colors focus-ring p-1 rounded" aria-label="LinkedIn Profile">
+                  <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                </a>
+                <a href="#" class="text-slate-400 hover:text-brand-blue dark:hover:text-brand-gold transition-colors focus-ring p-1 rounded" aria-label="Email Address">
+                  <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Member 2: Muaiyad -->
+          <div class="team-card glass-panel rounded-2xl overflow-hidden border border-slate-200/50 dark:border-white/5 shadow-md hover:shadow-2xl hover:shadow-brand-blue/15 dark:hover:shadow-brand-gold/10 hover:-translate-y-3 hover:scale-[1.03] transition-all duration-300 cursor-pointer flex flex-col h-full">
+            <div class="w-full h-64 overflow-hidden relative">
+              <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover" alt="Muaiyad Mohammed Al-Busaidi">
+              <div class="absolute inset-0 bg-gradient-to-t from-white dark:from-[#0F172A] via-transparent z-10"></div>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between relative z-20">
+              <div>
+                <h3 class="text-xl font-bold text-brand-navy dark:text-white mb-1" data-i18n="team-member-2-name">Muaiyad Mohammed Al-Busaidi</h3>
+                <p class="text-xs font-bold text-brand-blue dark:text-brand-gold mb-3 uppercase tracking-wider" data-i18n="team-member-2-role">Managing Director / Geo-Economic Strategist</p>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6" data-i18n="team-member-2-desc">
+                  Expert in international market dynamics, strategy execution, and geopolitical economic alignments.
+                </p>
+              </div>
+              <div class="flex items-center space-x-3 rtl:space-x-reverse mt-auto">
+                <a href="#" class="text-slate-400 hover:text-brand-blue dark:hover:text-brand-gold transition-colors focus-ring p-1 rounded" aria-label="LinkedIn Profile">
+                  <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                </a>
+                <a href="#" class="text-slate-400 hover:text-brand-blue dark:hover:text-brand-gold transition-colors focus-ring p-1 rounded" aria-label="Email Address">
+                  <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Member 3: Prashant -->
+          <div class="team-card glass-panel rounded-2xl overflow-hidden border border-slate-200/50 dark:border-white/5 shadow-md hover:shadow-2xl hover:shadow-brand-blue/15 dark:hover:shadow-brand-gold/10 hover:-translate-y-3 hover:scale-[1.03] transition-all duration-300 cursor-pointer flex flex-col h-full">
+            <div class="w-full h-64 overflow-hidden relative">
+              <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover" alt="Prashant Soni">
+              <div class="absolute inset-0 bg-gradient-to-t from-white dark:from-[#0F172A] via-transparent z-10"></div>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between relative z-20">
+              <div>
+                <h3 class="text-xl font-bold text-brand-navy dark:text-white mb-1" data-i18n="team-member-3-name">Prashant Soni</h3>
+                <p class="text-xs font-bold text-brand-blue dark:text-brand-gold mb-3 uppercase tracking-wider" data-i18n="team-member-3-role">Senior Business Analyst / Research Lead</p>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6" data-i18n="team-member-3-desc">
+                  Specializes in financial modeling, pre-feasibility studies, and market intelligence reports.
+                </p>
+              </div>
+              <div class="flex items-center space-x-3 rtl:space-x-reverse mt-auto">
+                <a href="#" class="text-slate-400 hover:text-brand-blue dark:hover:text-brand-gold transition-colors focus-ring p-1 rounded" aria-label="LinkedIn Profile">
+                  <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                </a>
+                <a href="#" class="text-slate-400 hover:text-brand-blue dark:hover:text-brand-gold transition-colors focus-ring p-1 rounded" aria-label="Email Address">
+                  <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact & Inquiry Form Section -->
+    <section id="contact" class="py-6 transition-colors duration-300 preserve-3d" aria-labelledby="contact-heading">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="glass-panel p-8 sm:p-12 rounded-2xl shadow-xl shadow-slate-100/50 dark:shadow-none grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          
+          <!-- Column 1: Info -->
+          <div class="lg:col-span-5 space-y-8" id="contact-left-col">
+            <div class="space-y-4">
+              <span class="text-brand-blue dark:text-brand-gold text-xs font-bold tracking-widest uppercase">Get in Touch</span>
+              <h2 id="contact-heading" class="font-serif text-3xl sm:text-4xl font-bold text-brand-navy dark:text-white" data-i18n="contact-title">Connect With Our Advisory Team</h2>
+              <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed" data-i18n="contact-subtitle">
+                Contact SIG to coordinate economic advisory, training registrations, feasibility analysis, or joint venture navigation.
+              </p>
+            </div>
+
+            <div class="space-y-4 text-sm text-slate-600 dark:text-slate-300">
+              <div class="flex items-start space-x-3 rtl:space-x-reverse">
+                <svg class="h-5 w-5 text-brand-blue dark:text-brand-gold shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <div>
+                  <p class="font-bold text-brand-navy dark:text-white" data-i18n="addr-office">SIG Head Office</p>
+                  <p data-i18n="addr-details">Al Misfah, Bousher, Muscat Governate, Sultanate of Oman</p>
+                  <p data-i18n="addr-pc">P.O.Box 1906, P.C. 130, Azaiba, Muscat</p>
+                </div>
+              </div>
+
+              <div class="flex items-center space-x-3 rtl:space-x-reverse">
+                <svg class="h-5 w-5 text-brand-blue dark:text-brand-gold shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                </svg>
+                <div>
+                  <p class="font-bold text-brand-navy dark:text-white" data-i18n="contact-phone-lbl">Phone Inquiry</p>
+                  <p dir="ltr" class="text-left rtl:text-right font-semibold text-brand-navy dark:text-white">+968 99313714</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded bg-slate-100/60 dark:bg-slate-900/60 border border-slate-200 dark:border-white/5 text-xs text-slate-500 dark:text-slate-400 space-y-1">
+              <p class="font-bold text-brand-navy dark:text-white" data-i18n="sme-badge-title">Official Omani Registered SME</p>
+              <p data-i18n="sme-badge-desc">Smart Investment Gateway (SIG) is fully licensed under CR No. 1348517 in administrative, investment, and financial consulting.</p>
+            </div>
+          </div>
+
+          <!-- Column 2: Form -->
+          <div class="lg:col-span-7 bg-slate-50/50 dark:bg-slate-950/30 p-8 rounded-xl border border-slate-200 dark:border-white/5 shadow-sm" id="contact-form-box">
+            
+            <div id="form-error-summary" class="hidden p-4 mb-6 rounded-md bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-700 dark:text-red-300" role="alert">
+              <p class="font-bold mb-2" data-i18n="form-err-summary-title">Please correct the following errors before submitting:</p>
+              <ul class="list-disc list-inside space-y-1" id="error-list"></ul>
+            </div>
+
+            <form id="inquiry-form" class="space-y-6" novalidate>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                  <label for="form-name" class="block text-sm font-bold text-slate-600 dark:text-slate-300" data-i18n="form-lbl-name">Full Name *</label>
+                  <input type="text" id="form-name" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 focus-ring text-sm text-slate-900 dark:text-white" required aria-required="true">
+                  <p id="error-name" class="text-xs text-red-600 dark:text-red-400 hidden" role="alert"></p>
+                </div>
+                <div class="space-y-2">
+                  <label for="form-org" class="block text-sm font-bold text-slate-600 dark:text-slate-300" data-i18n="form-lbl-org">Organization *</label>
+                  <input type="text" id="form-org" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 focus-ring text-sm text-slate-900 dark:text-white" required aria-required="true">
+                  <p id="error-org" class="text-xs text-red-600 dark:text-red-400 hidden" role="alert"></p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                  <label for="form-email" class="block text-sm font-bold text-slate-600 dark:text-slate-300" data-i18n="form-lbl-email">Email Address *</label>
+                  <input type="email" id="form-email" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 focus-ring text-sm text-slate-900 dark:text-white" required aria-required="true">
+                  <p id="error-email" class="text-xs text-red-600 dark:text-red-400 hidden" role="alert"></p>
+                </div>
+                <div class="space-y-2">
+                  <label for="form-type" class="block text-sm font-bold text-slate-600 dark:text-slate-300" data-i18n="form-lbl-type">Inquiry Type *</label>
+                  <select id="form-type" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus-ring" required aria-required="true">
+                    <option value="" disabled selected data-i18n="form-opt-placeholder">Select category</option>
+                    <option value="fdi" data-i18n="form-opt-fdi">FDI & Investment Promotion</option>
+                    <option value="training" data-i18n="form-opt-training">Executive Workshops / Training</option>
+                    <option value="studies" data-i18n="form-opt-studies">Economic / Feasibility Studies</option>
+                    <option value="esg" data-i18n="form-opt-esg">ESG Transformation</option>
+                    <option value="other" data-i18n="form-opt-other">General Consulting</option>
+                  </select>
+                  <p id="error-type" class="text-xs text-red-600 dark:text-red-400 hidden" role="alert"></p>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <label for="form-message" class="block text-sm font-bold text-slate-600 dark:text-slate-300" data-i18n="form-lbl-msg">Inquiry Details *</label>
+                <textarea id="form-message" rows="4" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 focus-ring text-sm text-slate-900 dark:text-white" required aria-required="true"></textarea>
+                <p id="error-message" class="text-xs text-red-600 dark:text-red-400 hidden" role="alert"></p>
+              </div>
+              <button type="submit" class="w-full py-3.5 rounded-lg bg-brand-blue hover:bg-brand-blue/90 text-white font-bold transition-all shadow-lg focus-ring">
+                Send Inquiry
+              </button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modals -->
+  <div id="service-modal-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur hidden p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="service-modal" class="relative max-w-2xl w-full bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200 dark:border-white/10 shadow-2xl transform scale-95 opacity-0 transition-all duration-300 max-h-[90vh] overflow-y-auto">
+      <button id="modal-close-btn" class="absolute top-4 right-4 rtl:left-4 rtl:right-auto p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/5 text-slate-400 hover:text-slate-800 dark:hover:text-white focus-ring">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <div class="space-y-6">
+        <div class="flex items-center space-x-3 rtl:space-x-reverse">
+          <div class="h-10 w-10 rounded-lg bg-brand-blue/10 flex items-center justify-center text-brand-blue dark:text-brand-gold" id="modal-icon-container"></div>
+          <h3 id="modal-title" class="font-serif text-2xl sm:text-3xl font-bold text-brand-navy dark:text-white">Service Title</h3>
+        </div>
+        <p id="modal-description" class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">Detailed service description...</p>
+        <div class="space-y-3">
+          <h4 class="text-sm font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider" data-i18n="modal-deliverables">Key Deliverables</h4>
+          <ul id="modal-deliverables-list" class="space-y-2 text-sm text-slate-600 dark:text-slate-300"></ul>
+        </div>
+        <div class="pt-6 border-t border-slate-200 dark:border-white/5 flex flex-wrap gap-4 justify-between items-center">
+          <span class="text-xs text-slate-500" id="modal-reference">Oman Vision 2040 Target Area</span>
+          <a href="#contact" id="modal-cta-btn" class="px-5 py-2.5 bg-brand-blue hover:bg-brand-goldHover text-white font-bold text-sm rounded shadow focus-ring">Request Advisory</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="success-modal-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur hidden p-4" role="dialog" aria-modal="true" aria-labelledby="success-title">
+    <div id="success-modal" class="relative max-w-md w-full bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200 dark:border-white/10 shadow-2xl text-center space-y-6">
+      <div class="mx-auto h-16 w-16 bg-green-100 dark:bg-green-950 flex items-center justify-center rounded-full text-green-600 dark:text-green-400">
+        <svg class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <h3 id="success-title" class="font-serif text-2xl font-bold text-brand-navy dark:text-white" data-i18n="form-success-title">Inquiry Submitted Successfully</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300" data-i18n="form-success-desc">Thank you for contacting Smart Investment Gateway. An economic advisor from our team will review your inquiry and reach out within 24 hours.</p>
+      <button id="success-close-btn" class="px-6 py-2 bg-brand-blue text-white rounded font-bold text-sm focus-ring w-full" data-i18n="form-success-close">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-brand-navy text-white pt-16 pb-12 border-t border-slate-800 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-12 border-b border-slate-800">
+        <div class="md:col-span-5 space-y-4">
+          <div class="h-12 flex items-center mb-4">
+            <img src="https://www.omaninvestgateway.com/wp-content/uploads/2021/04/SIG_logo_large_header.svg" alt="SIG Logo Footer" class="h-10 w-auto brightness-0 invert">
+          </div>
+          <p class="text-xs text-slate-400 max-w-sm leading-relaxed" data-i18n="footer-desc">
+            Smart Investment Gateway (SIG) provides administrative, financial, and investment consulting to corporations and governmental departments entering the Omani markets. Licensed SME CR 1348517.
+          </p>
+        </div>
+        <div class="md:col-span-3 space-y-4">
+          <h3 class="text-sm font-bold tracking-wider text-slate-400 uppercase" data-i18n="footer-links-title">Quick Links</h3>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li><a href="#about" class="hover:text-white transition-colors focus-ring rounded" data-i18n="nav-about">About Us</a></li>
+            <li><a href="#services" class="hover:text-white transition-colors focus-ring rounded" data-i18n="nav-services">Our Services</a></li>
+            <li><a href="#workshops" class="hover:text-white transition-colors focus-ring rounded" data-i18n="nav-workshops">Workshops</a></li>
+            <li><a href="#publications" class="hover:text-white transition-colors focus-ring rounded" data-i18n="nav-insights">Knowledge Hub</a></li>
+            <li><a href="#contact" class="hover:text-white transition-colors focus-ring rounded" data-i18n="nav-contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="md:col-span-4 space-y-4">
+          <h3 class="text-sm font-bold tracking-wider text-slate-400 uppercase" data-i18n="footer-contact-title">Contact Office</h3>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li class="flex items-center space-x-2">
+              <svg class="h-4 w-4 text-brand-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+              <span dir="ltr">+968 99313714</span>
+            </li>
+            <li class="flex items-start space-x-2">
+              <svg class="h-4 w-4 text-brand-blue shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+              <span>Al Misfah, Bousher, Muscat, Sultanate of Oman</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="pt-8 flex flex-col md:flex-row md:items-center justify-between text-xs text-slate-500">
+        <p>&copy; 2026 Smart Investment Gateway "SIG". All rights reserved.</p>
+        <div class="flex space-x-4 rtl:space-x-reverse mt-4 md:mt-0">
+          <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+          <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Page Logic Script -->
+  <script>
+    // Translations Data Dictionary
+    const translations = {
+      en: {
+        "nav-about": "About Us",
+        "nav-services": "Our Services",
+        "nav-workshops": "Workshops",
+        "nav-insights": "Knowledge Hub",
+        "nav-contact": "Contact",
+        "cta-inquire": "Inquire Now",
+        "hero-kicker": "Oman Economic Gateway",
+        "hero-slide-1": "Activating strategies for investment and growth.",
+        "hero-slide-2": "Accelerating investment into Oman.",
+        "hero-slide-3": "Connecting investors with opportunity.",
+        "hero-slide-4": "Incorporating international best practice with local expertise.",
+        "hero-subtitle-default": "Aligning deep economic insight with national objectives to support FDI navigation, strategic planning, and executive training.",
+        "hero-cta-primary": "Explore Services",
+        "hero-cta-secondary": "Request Consultation",
+        "about-kicker": "Who We Are",
+        "about-title": "We turn strategy, research, and investment insight into measurable impact.",
+        "about-description": "Smart Investment Gateway (SIG) is an Omani economic consultancy and advisory firm based in Muscat. Led by regional economist Dr. Yousuf Hamed Al Balushi, SIG assists global enterprises, institutional investors, and government bodies with economic advisory, market entry, ESG transformation, feasibility studies, and executive capacity-building programs, fully aligned with Oman Vision 2040.",
+        "about-author-role": "Founder & CEO, Former Senior Official (IMF & Central Bank of Oman)",
+        "stat-feasibility-label": "Feasibility & Pre-Feasibility Studies",
+        "stat-feasibility-desc": "Completed for sovereign, semi-government and private sectors.",
+        "stat-advisory-label": "Advisory Engagements",
+        "stat-advisory-desc": "Providing market entry, legal navigation, and local partnering advisory.",
+        "stat-trained-label": "Executive Officers Trained",
+        "stat-trained-desc": "Through specialized FDI training, strategy execution, and economic media.",
+        "services-kicker": "Core Capabilities",
+        "services-title": "Our Advisory Services",
+        "services-subtitle": "We deliver actionable strategies and advisory to governments and the private sector, helping organisations make informed decisions and build sustainable models.",
+        "serv-fdi-title": "Investment Promotion & FDI",
+        "serv-fdi-desc": "Supporting governments and businesses in attracting and securing quality investments. From investor targeting to sector positioning, we help translate opportunities into bankable, investor-ready proposals.",
+        "serv-training-title": "Capability Building & Training",
+        "serv-training-desc": "Building institutional and executive capabilities through targeted programs. Strengthening strategic thinking, FDI navigation skills, and corporate communication for government and corporate leaders.",
+        "serv-intel-title": "Economic Intelligence",
+        "serv-intel-desc": "Providing data-driven insights. Feasibility studies and economic research combine financial models and policy reviews.",
+        "serv-esg-title": "Sustainability & ESG",
+        "serv-esg-desc": "Decarbonisation roadmaps and carbon accounting tool mappings fully aligned with CMA & Oman Vision 2040.",
+        "serv-strategy-title": "Corporate Strategy",
+        "serv-strategy-desc": "Guiding expansion, corporate restructuring, cost containment plans, and local joint-venture integrations.",
+        "serv-ma-title": "M&A, Due Diligence & Financial Advisory",
+        "serv-ma-desc": "Providing commercial due diligence, asset valuation, fundraising options, joint venture mappings, and transaction advisory to mitigate risks and lock in value.",
+        "serv-more-btn": "Learn More",
+        "clients-kicker": "Tried & Tested",
+        "clients-title": "Trusted by Leading Institutions",
+        "logo-moci": "Ministry Of Commerce",
+        "logo-pdo": "Petroleum Development Oman",
+        "logo-sezad": "SEZAD Authority",
+        "logo-ram": "Royal Academy of Management",
+        "logo-ahps": "Al Haditha Petroleum",
+        "logo-zubair": "Zubair Corporation",
+        "logo-seeh": "Seeh Al Sarya",
+        "workshops-title": "Capacity Building Workshops",
+        "workshops-subtitle": "Strengthening strategic skills, FDI attraction methodologies, and economic media competency for public and private sector leaders.",
+        "workshop-1-title": "Specialized FDI Training - Salalah",
+        "workshop-1-desc": "An intensive capacity building initiative held in Dhofar focusing on practical mechanisms for investor targeting, investment packaging, and utilizing Dhofar's strategic logistical proximity (Salalah Port, Free Zone) to lock in FDI.",
+        "workshop-1-pt-1": "Investor profiling & target matching methodologies.",
+        "workshop-2-title": "Strategic FDI Navigation Program - Muscat",
+        "workshop-2-desc": "Organised at the capital, this program targets senior officers within ministries, special economic zones, and investment promotion teams, bridging global FDI trends with Oman's regulatory ease of doing business.",
+        "workshop-2-pt-1": "Global supply chains & investment diversification trends.",
+        "workshop-3-title": "Economic Media & Corporate Communication",
+        "workshop-3-desc": "An executive program designed for communication specialists and media leaders. It provides strategies to communicate economic goals, translate complex financial directives, and write messages aligning with national transformation programs.",
+        "workshop-3-pt-1": "Translating macroeconomic metrics for public perception.",
+        "workshop-4-title": "Capacity Program for Strategy Execution",
+        "workshop-4-desc": "Bridging planning and results. This workshop outlines framework mappings, Key Performance Indicators (KPIs), operational audits, and risk assessment methodologies required for executing large-scale organizational strategies.",
+        "workshop-4-pt-1": "Balanced Scorecard (BSC) & KPI mapping metrics.",
+        "workshop-inquire-btn": "Inquire about this program \u2192",
+        "insights-title": "Publications & Insights",
+        "insights-all-btn": "View All Column Articles",
+        "contact-title": "Connect With Our Advisory Team",
+        "contact-subtitle": "Contact SIG to coordinate economic advisory, training registrations, feasibility analysis, or joint venture navigation.",
+        "addr-office": "SIG Head Office",
+        "addr-details": "Al Misfah, Bousher, Muscat Governate, Sultanate of Oman",
+        "addr-pc": "P.O.Box 1906, P.C. 130, Azaiba, Muscat",
+        "contact-phone-lbl": "Phone Inquiry",
+        "sme-badge-title": "Official Omani Registered SME",
+        "sme-badge-desc": "Smart Investment Gateway (SIG) is fully licensed under CR No. 1348517 in administrative, investment, and financial consulting.",
+        "form-lbl-name": "Full Name *",
+        "form-lbl-org": "Organization *",
+        "form-lbl-email": "Email Address *",
+        "form-lbl-type": "Inquiry Type *",
+        "form-lbl-msg": "Inquiry Details *",
+        "form-submit-btn": "Send Inquiry",
+        "form-opt-placeholder": "Select category",
+        "form-opt-fdi": "FDI & Investment Promotion",
+        "form-opt-training": "Executive Workshops / Training",
+        "form-opt-studies": "Economic / Feasibility Studies",
+        "form-opt-esg": "ESG Transformation",
+        "form-opt-other": "General Consulting",
+        "form-err-summary-title": "Please correct the following errors before submitting:",
+        "form-success-title": "Inquiry Submitted Successfully",
+        "form-success-desc": "Thank you for contacting Smart Investment Gateway. An economic advisor from our team will review your inquiry and reach out within 24 hours.",
+        "form-success-close": "Dismiss",
+        "footer-desc": "Smart Investment Gateway (SIG) provides administrative, financial, and investment consulting to corporations and governmental departments entering the Omani markets. Licensed SME CR 1348517.",
+        "footer-links-title": "Quick Links",
+        "footer-contact-title": "Contact Office",
+        "modal-deliverables": "Key Deliverables",
+        "nav-team": "Our Team",
+        "team-kicker": "Expert Advisors",
+        "team-title": "Our Leadership & Advisors",
+        "team-subtitle": "Meet the experienced economists, analysts, and strategists behind Smart Investment Gateway.",
+        "team-member-1-name": "Dr. Yousuf bin Hamed Al Balushi",
+        "team-member-1-role": "Founder & CEO / Principal Economist",
+        "team-member-1-desc": "Former senior official at the IMF, Central Bank of Oman, and Supreme Council for Planning (Oman Vision 2040).",
+        "team-member-2-name": "Muaiyad Mohammed Al-Busaidi",
+        "team-member-2-role": "Managing Director / Geo-Economic Strategist",
+        "team-member-2-desc": "Expert in international market dynamics, strategy execution, and geopolitical economic alignments.",
+        "team-member-3-name": "Prashant Soni",
+        "team-member-3-role": "Senior Business Analyst / Research Lead",
+        "team-member-3-desc": "Specializes in financial modeling, pre-feasibility studies, and market intelligence reports."
+      },
+      ar: {
+        "nav-about": "من نحن",
+        "nav-services": "خدماتنا",
+        "nav-workshops": "ورش العمل",
+        "nav-insights": "بوابة المعرفة",
+        "nav-contact": "اتصل بنا",
+        "cta-inquire": "استفسر الآن",
+        "hero-kicker": "البوابة الاقتصادية العمانية",
+        "hero-slide-1": "تفعيل استراتيجيات الاستثمار والنمو الاقتصادي.",
+        "hero-slide-2": "تسريع وتسهيل جذب الاستثمارات إلى سلطنة عمان.",
+        "hero-slide-3": "ربط المستثمرين الدوليين بالفرص الاستثمارية الواعدة.",
+        "hero-slide-4": "دمج أفضل الممارسات العالمية بالخبرات والكوادر المحلية.",
+        "hero-subtitle-default": "مواءمة الرؤى الاقتصادية مع الأهداف الوطنية لدعم توجيه الاستثمار الأجنبي المباشر، وتطوير الخطط، والبرامج القيادية التنفيذية.",
+        "hero-cta-primary": "استكشف خدماتنا",
+        "hero-cta-secondary": "اطلب استشارة اقتصادية",
+        "about-kicker": "من نحن",
+        "about-title": "نحول الاستراتيجيات والأبحاث الاستقصائية إلى نتائج ملموسة وذات أثر.",
+        "about-description": "بوابة الاستثمار الذكي (SIG) هي شركة استشارية اقتصادية ومالية عمانية مقرها مسقط. بقيادة الخبير الاقتصادي الإقليمي الدكتور يوسف بن حمد البلوشي، تقدم الشركة الدعم للشركات العالمية والمؤسسات الاستثمارية والهيئات الحكومية في مجالات الاستشارات الاقتصادية، ودخول السوق، والتحول البيئي والاجتماعي والمؤسسي (ESG)، ودراسات الجدوى، وبناء القدرات التنفيذية تماشياً مع رؤية عمان 2040.",
+        "about-author-role": "المؤسس والرئيس التنفيذي، مسؤول سابق بالبنك المركزي العماني وصندوق النقد الدولي",
+        "stat-feasibility-label": "دراسة جدوى ودراسة جدوى أولية",
+        "stat-feasibility-desc": "تم إنجازها للقطاعات السيادية وشبه الحكومية والخاصة.",
+        "stat-advisory-label": "مشروع استشاري وتسهيلي",
+        "stat-advisory-desc": "لتقديم الدعم في دخول السوق، والتوافق القانوني، والشراكات المحلية.",
+        "stat-trained-label": "مسؤول وتنفيذي تم تدريبهم",
+        "stat-trained-desc": "عبر ورش تدريبية متخصصة في الاستثمار المباشر، وإدارة الاستراتيجيات، والإعلام الاقتصادي.",
+        "services-kicker": "قدراتنا الأساسية",
+        "services-title": "خدماتنا الاستشارية",
+        "services-subtitle": "نقدم خطط عمل واستشارات استراتيجية للحكومات والقطاع الخاص لمساعدتهم في اتخاذ قرارات مدروسة وتأسيس نماذج نمو مستدامة.",
+        "serv-fdi-title": "ترويج الاستثمار والاستثمار الأجنبي المباشر",
+        "serv-fdi-desc": "دعم المؤسسات الحكومية والخاصة في جذب وتأمين الاستثمارات النوعية وتغليف الفرص الاستثمارية لتكون جاهزة للمستثمرين.",
+        "serv-training-title": "بناء القدرات والبرامج التدريبية",
+        "serv-training-desc": "تطوير كفاءات القيادات التنفيذية والمؤسسية من خلال ورش متخصصة في التخطيط الاستراتيجي والترويج الاستثماري والاتصال الاقتصادي.",
+        "serv-intel-title": "الذكاء الاقتصادي وتحليل السوق",
+        "serv-intel-desc": "توفير تحليلات مبنية على البيانات ودراسات الجدوى الاقتصادية الشاملة وتطوير النماذج المالية لدعم التخطيط وتقييم المخاطر.",
+        "serv-esg-title": "الاستدامة والتحول البيئي والمؤسسي (ESG)",
+        "serv-esg-desc": "مساعدة الشركات في الانتقال إلى ممارسات مستدامة تشمل قياس الانبعاثات والامتثال التنظيمي وحلول الذكاء الاصطناعي البيئية تماشياً مع رؤية عُمان 2040.",
+        "serv-strategy-title": "الاستراتيجية المؤسسية وإدارة النمو",
+        "serv-strategy-desc": "توجيه المؤسسات نحو التوسع الهيكلي والتنويع وتحسين الكفاءة التشغيلية بما يتماشى مع الفرص الاقتصادية المحلية.",
+        "serv-ma-title": "الاندماج والاستحواذ والاستشارات المالية",
+        "serv-ma-desc": "تقييم الأصول وتدقيق الصفقات ودعم الشراكات الاستراتيجية وتقديم التقييمات التجارية لتقليص المخاطر وزيادة العائد الاستثماري.",
+        "serv-more-btn": "تعرف على المزيد",
+        "clients-kicker": "خبرة معتمدة",
+        "clients-title": "شركاؤنا والجهات التي نالت ثقتنا",
+        "logo-moci": "وزارة التجارة والصناعة وترويج الاستثمار",
+        "logo-pdo": "شركة تنمية نفط عُمان",
+        "logo-sezad": "الهيئة العامة للمناطق الاقتصادية الخاصة",
+        "logo-ram": "الأكاديمية السلطانية للإدارة",
+        "logo-ahps": "الحديثة للخدمات البترولية",
+        "logo-zubair": "مؤسسة الزبير",
+        "logo-seeh": "سيح السرايا",
+        "workshops-title": "روابط ورش العمل وبناء القدرات",
+        "workshops-subtitle": "تعزيز الكفاءات الاستراتيجية، وآليات جذب الاستثمار المباشر، والاتصال المؤسسي للقيادات الحكومية والخاصة.",
+        "workshop-1-title": "البرنامج التدريبي التخصصي لجذب الاستثمار - صلالة",
+        "workshop-1-desc": "مبادرة تدريبية عملية تركز على صقل مهارات جذب وترويج الاستثمار مستفيدة من التموضع اللوجستي لمحافظة ظفار والمناطق الحرة.",
+        "workshop-1-pt-1": "طرق تحديد وبناء الملفات التعريفية للمستثمرين المستهدفين.",
+        "workshop-2-title": "برنامج الملاحة الاستثمارية الاستراتيجية - مسقط",
+        "workshop-2-desc": "يستهدف القيادات والكوادر بالوزارات هيئات المناطق الاقتصادية لربط اتجاهات الاستثمار العالمية بإجراءات تسهيل الأعمال في عمان.",
+        "workshop-2-pt-1": "سلاسل التوريد العالمية واتجاهات تنويع الاستثمارات.",
+        "workshop-3-title": "برنامج الإعلام الاقتصادي والاتصال المؤسسي",
+        "workshop-3-desc": "برنامج تنفيذي لمتخصصي الاتصال والقيادات الإعلامية، يركز على صياغة الرسائل الاقتصادية وتوضيح التوجهات المالية للدولة.",
+        "workshop-3-pt-1": "ترجمة المؤشرات الكلية للاقتصاد إلى رسائل مبسطة للمجتمع.",
+        "workshop-4-title": "برنامج تنفيذ وتطبيق الخطط الاستراتيجية",
+        "workshop-4-desc": "سد الفجوة بين التخطيط والتنفيذ عبر توفير مؤشرات قياس الأداء (KPIs) وآليات التدقيق وإدارة المخاطر في المشاريع الاستراتيجية الكبرى.",
+        "workshop-4-pt-1": "منهجية بطاقات الأداء المتوازن ورسم مؤشرات الأداء.",
+        "workshop-inquire-btn": "استفسر عن هذا البرنامج \u2190",
+        "insights-title": "المقالات والمنشورات",
+        "insights-all-btn": "شاهد كافة مقالات د. يوسف",
+        "contact-title": "تواصل مع فريقنا الاستشاري",
+        "contact-subtitle": "اتصل بنا لطلب دراسات جدوى، أو التسجيل في الورش التنفيذية، أو تنسيق مشاريع دخول الأسواق والتنسيق الاستثماري.",
+        "addr-office": "المقر الرئيسي للبوابة",
+        "addr-details": "المسفاة، بوشر، محافظة مسقط، سلطنة عُمان",
+        "addr-pc": "ص.ب 1906، الرمز البريدي 130، العذيبة، مسقط",
+        "contact-phone-lbl": "الهاتف المباشر",
+        "sme-badge-title": "مؤسسة عمانية صغيرة ومتوسطة مسجلة رسمياً",
+        "sme-badge-desc": "بوابة الاستثمار الذكي (SIG) مرخصة بالكامل لمزاولة الاستشارات الإدارية والاستثمارية والمالية بموجب السجل التجاري رقم 1348517.",
+        "form-lbl-name": "الاسم الكامل *",
+        "form-lbl-org": "اسم المؤسسة *",
+        "form-lbl-email": "البريد الإلكتروني *",
+        "form-lbl-type": "نوع الاستفسار *",
+        "form-lbl-msg": "تفاصيل الاستفسار *",
+        "form-submit-btn": "إرسال الطلب",
+        "form-opt-placeholder": "اختر الفئة الاستشارية",
+        "form-opt-fdi": "جذب الاستثمارات والترويج الاستثماري",
+        "form-opt-training": "الورش التدريبية وبناء القدرات",
+        "form-opt-studies": "دراسات الجدوى والبحوث الاقتصادية",
+        "form-opt-esg": "الحوكمة والتحول البيئي والمؤسسي",
+        "form-opt-other": "استشارات عامة",
+        "form-err-summary-title": "يرجى تصحيح الأخطاء التالية قبل إرسال النموذج:",
+        "form-success-title": "تم إرسال طلبك بنجاح",
+        "form-success-desc": "نشكرك على تواصلك مع بوابة الاستثمار الذكي. سيقوم مستشارونا الاقتصاديون بمراجعة طلبك والتواصل معك خلال 24 ساعة.",
+        "form-success-close": "إغلاق",
+        "footer-desc": "تقدم بوابة الاستثمار الذكي (SIG) الاستشارات الإدارية والمالية والاستثمارية للشركات والجهات الحكومية للدخول في الأسواق العمانية وتفعيل استراتيجيات النمو. مؤسسة مسجلة رقم 1348517.",
+        "footer-links-title": "روابط سريعة",
+        "footer-contact-title": "مكتب الاتصال",
+        "modal-deliverables": "أبرز مخرجات وخدمات المشروع",
+        "nav-team": "فريقنا",
+        "team-kicker": "مستشارو النخبة",
+        "team-title": "فريق القيادة والمستشارين",
+        "team-subtitle": "تعرف على الخبراء الاقتصاديين والمخططين الاستراتيجيين في بوابة الاستثمار الذكي.",
+        "team-member-1-name": "د. يوسف بن حمد البلوشي",
+        "team-member-1-role": "المؤسس والرئيس التنفيذي / الخبير الاقتصادي الرئيسي",
+        "team-member-1-desc": "مسؤول سابق في صندوق النقد الدولي، والبنك المركزي العماني، والمجلس الأعلى للتخطيط (مكتب رؤية عمان 2040).",
+        "team-member-2-name": "مؤيد محمد البوسعيدي",
+        "team-member-2-role": "المدير العام / استراتيجي العلاقات الجيواقتصادية",
+        "team-member-2-desc": "خبير في ديناميكيات الأسواق الدولية، وتطبيق الخطط الاستراتيجية، والاتساق الجيواقتصادي.",
+        "team-member-3-name": "براشانت سوني",
+        "team-member-3-role": "محلل أعمال أول / رئيس الأبحاث",
+        "team-member-3-desc": "متخصص في النمذجة المالية، ودراسات الجدوى الأولية، وتقارير استقصاء السوق."
+      }
+    };
+
+    // Services detailed content
+    const serviceDetails = {
+      fdi: {
+        icon: `<svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>`,
+        title_en: "Investment Promotion & FDI Services",
+        title_ar: "خدمات ترويج الاستثمار وجذب الاستثمار المباشر",
+        desc_en: "We partner with governmental bodies and global organizations to align value propositions with target sectors, smoothing market entry and regulatory hurdles inside Oman.",
+        desc_ar: "نعمل بالشراكة مع الهيئات الحكومية والمؤسسات العالمية لمواءمة مقومات الاستثمار مع القطاعات المستهدفة، وتسهيل إجراءات دخول السوق والتراخيص واللوائح التنظيمية في سلطنة عُمان.",
+        deliverables_en: [
+          "FDI target mapping & strategic corporate match-making",
+          "Project packaging and teaser brochure developments",
+          "International outreach roadshow organization",
+          "Local Omani partnership mappings and logistics onboarding"
+        ],
+        deliverables_ar: [
+          "تحديد المستثمرين المستهدفين والتوفيق الاستراتيجي بين الشركات",
+          "إعداد وتغليف الفرص الاستثمارية وصياغة الكتيبات التعريفية للمشاريع",
+          "تنظيم حملات ترويج استثمارية دولية وورش تعريفية",
+          "رسم خرائط الشركاء المحليين العمانيين والمساندة في التخليص والخدمات اللوجستية"
+        ],
+        ref_en: "Oman Vision 2040 Economic Diversification Target",
+        ref_ar: "محور التنمية الاقتصادية والتنويع القطاعي - رؤية عمان 2040"
+      },
+      training: {
+        icon: `<svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>`,
+        title_en: "Capability Building & Specialized Training",
+        title_ar: "برامج بناء القدرات والتدريب التخصصي",
+        desc_en: "We design high-level educational curricula for boardrooms, ministries, and corporate communication offices, elevating management capabilities on macroeconomics and strategy implementation.",
+        desc_ar: "نصمم برامج تعليمية رفيعة المستوى لمجالس الإدارة والوزارات ومكاتب الاتصال المؤسسي، مما يسهم في رفع كفاءة الإدارة وصناعة القرار الاقتصادي وتنفيذ خطط العمل.",
+        deliverables_en: [
+          "Custom executive FDI seminars and workshops",
+          "Economic Media Program for corporate communicators",
+          "Balanced Scorecard implementation and KPI mappings",
+          "Regulatory compliance trainings for local and global rules"
+        ],
+        deliverables_ar: [
+          "حلقات عمل وندوات تنفيذية مخصصة للترويج وجذب الاستثمار الأجنبي المباشر",
+          "برنامج الإعلام الاقتصادي والاتصال المؤسسي للكوادر الإعلامية",
+          "تطبيق بطاقات الأداء المتوازن ورسم مؤشرات القياس والتقييم",
+          "التدريب على الامتثال للوائح الاقتصادية المحلية والقوانين الاستثمارية"
+        ],
+        ref_en: "Oman Vision 2040 Capacity Development Target",
+        ref_ar: "محور تنمية الكفاءات والقدرات الوطنية - رؤية عمان 2040"
+      },
+      intelligence: {
+        icon: `<svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>`,
+        title_en: "Economic Intelligence",
+        title_ar: "الذكاء الاقتصادي وتحليلات السوق",
+        desc_en: "Providing reliable research and feasibility assessments backed by extensive data modeling, regulatory audits, and target sector evaluations.",
+        desc_ar: "تقديم أبحاث سوقية موثوقة وتقييمات جدوى متكاملة مدعومة بنماذج بيانات مالية واقتصادية، وتدقيق تنظيمي وقطاعي شامل.",
+        deliverables_en: [
+          "Feasibility and Pre-Feasibility Study reports",
+          "Macroeconomic trend analysis and sector opportunity mapping",
+          "Policy evaluations and impact advisory",
+          "Market size forecasting and local partner due diligence"
+        ],
+        deliverables_ar: [
+          "إعداد تقارير دراسات الجدوى ودراسات الجدوى الأولية للمشاريع",
+          "تحليل اتجاهات الاقتصاد الكلي ورسم خرائط الفرص القطاعية",
+          "تقييم السياسات الاقتصادية والمالية وتقديم المشورة حول آثارها",
+          "التنبؤ بحجم السوق وإجراءات التدقيق والتقصي حول الشركاء المحليين"
+        ],
+        ref_en: "Oman Vision 2040 Scientific Research Target",
+        ref_ar: "محور البحث العلمي والابتكار والتحول الرقمي - رؤية عمان 2040"
+      },
+      esg: {
+        icon: `<svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+        title_en: "Sustainability & ESG Transformation",
+        title_ar: "الاستدامة والتحول البيئي والمؤسسي (ESG)",
+        desc_en: "Guiding the integration of environmental, social, and governance principles into standard corporate operations, in step with global climate metrics and national goals.",
+        desc_ar: "توجيه إدماج مبادئ الحوكمة والمسؤولية الاجتماعية والبيئية في صلب العمليات التشغيلية للمؤسسات بما يواكب معايير المناخ الدولية والأهداف الوطنية.",
+        deliverables_en: [
+          "ESG strategy formulation and compliance auditing",
+          "Carbon footprint accounting and decarbonization paths",
+          "Regulatory reporting alignment with local CMA & international standards",
+          "AI-driven environmental compliance tool selection"
+        ],
+        deliverables_ar: [
+          "صياغة استراتيجيات الحوكمة والمسؤولية البيئية والاجتماعية وتدقيق الامتثال",
+          "قياس وحساب البصمة الكربونية ووضع مسارات خفض الانبعاثات",
+          "تكييف التقارير التنظيمية مع معايير الهيئة العامة لسوق المال والأنظمة العالمية",
+          "اختيار وتطبيق أدوات وتقنيات الامتثال البيئي المدعومة بالذكاء الاصطناعي"
+        ],
+        ref_en: "Oman Vision 2040 Sustainable Environment Target",
+        ref_ar: "محور البيئة المستدامة وإدارة الموارد الطبيعية - رؤية عمان 2040"
+      },
+      strategy: {
+        icon: `<svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`,
+        title_en: "Corporate Strategy & Growth Advisory",
+        title_ar: "الاستراتيجية المؤسسية وإدارة النمو والتوسع",
+        desc_en: "Re-aligning company resources with market dynamics to support structured expansion, cost optimization, and regulatory positioning.",
+        desc_ar: "إعادة مواءمة موارد الشركات والمؤسسات مع ديناميكيات السوق لدعم عمليات التوسع المنظم، وتقليص الكفاءة المهدرة، والتموضع التنظيمي الملائم.",
+        deliverables_en: [
+          "Corporate strategy design and execution tracking",
+          "Operational reviews and efficiency restructuring",
+          "Market entry strategy blueprints for international brands",
+          "Resource allocation and product diversification advisory"
+        ],
+        deliverables_ar: [
+          "تطوير وتصميم الاستراتيجيات المؤسسية ومتابعة مؤشرات تطبيقها",
+          "إجراء المراجعات التشغيلية وهيكلة الكفاءة وخفض المصاريف غير الضرورية",
+          "وضع المخططات التفصيلية لاستراتيجيات دخول السوق للعلامات الدولية",
+          "تقديم الاستشارات حول تخصيص الموارد وتنويع المنتجات والخدمات"
+        ],
+        ref_en: "Oman Vision 2040 Economic Competitiveness Target",
+        ref_ar: "محور تعزيز القدرات التنافسية لبيئة الأعمال - رؤية عمان 2040"
+      },
+      ma: {
+        icon: `<svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>`,
+        title_en: "M&A & Financial Advisory",
+        title_ar: "الاندماج والاستحواذ والاستشارات المالية والتمويل",
+        desc_en: "Providing analytical audits, commercial evaluations, and partnership structures to secure business acquisitions, partnerships, or fundings.",
+        desc_ar: "تقديم التدقيق التحليلي، والتقييم التجاري والمالي، وتصميم شراكات الأعمال لتأمين الاستحواذات، أو الاندماجات، أو التمويل الخارجي للمشاريع.",
+        deliverables_en: [
+          "Buy-side and sell-side commercial due diligence",
+          "Asset, equity, and partnership valuation assessments",
+          "Joint Venture blueprint maps and legal framing checks",
+          "Capital raising and structural debt advising"
+        ],
+        deliverables_ar: [
+          "إجراء عمليات التقصي والتحليل التجاري للمشترين أو البائعين",
+          "تقييم الأصول والحصص والأسهم والشراكات الاستثمارية",
+          "تصميم مخططات الشراكة الاستراتيجية ومواءمتها مع الأطر القانونية",
+          "تقديم المشورة حول خيارات رفع رأس المال وإعادة هيكلة الديون"
+        ],
+        ref_en: "Oman Vision 2040 Wealth & Private Sector Growth Target",
+        ref_ar: "محور تمكين القطاع الخاص والريادة والنمو المالي - رؤية عمان 2040"
+      }
+    };
+
+    // Publications Articles Data List
+    const publicationsData = [
+      {
+        id: 0,
+        image: "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?q=80&w=600&auto=format&fit=crop",
+        source_en: "Al Ro'ya Newspaper | Column",
+        source_ar: "جريدة الرؤية العمانية | عمود اقتصادي",
+        title_en: "When the consumer fears and the investor hesitates: How is the Omani economy affected by geopolitical changes?",
+        title_ar: "حين يخاف المستهلك ويتردد المستثمر.. كيف يتأثر الاقتصاد العُماني بالتغيرات الجيوسياسة؟",
+        desc_en: "An analytical read into Omani financial performance amidst regional geo-uncertainty, charting structural risk mitigation strategies and domestic investment safety valves.",
+        desc_ar: "قراءة تحليلية في الأداء المالي والاقتصادي لسلطنة عُمان في ظل التوترات الإقليمية وصياغة خطط استباقية للتحوط ودعم الاستثمارات.",
+        link: "https://alroya.om/post/389331",
+        readTime_en: "6 Min Read",
+        readTime_ar: "قراءة ٦ دقائق"
+      },
+      {
+        id: 1,
+        image: "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?q=80&w=600&auto=format&fit=crop",
+        source_en: "Al Ro'ya Newspaper | Column",
+        source_ar: "جريدة الرؤية العمانية | عمود اقتصادي",
+        title_en: "Comprehensive Partnership (CEPA) with India: Toward a New Economic Mindset",
+        title_ar: "اتفاقية الشراكة الاقتصادية الشاملة مع الهند.. نحو ذهنية اقتصادية جديدة",
+        desc_en: "Evaluating structural reforms needed within Omani commercial sectors to fully capitalize on zero-tariff access and technical exchange with India.",
+        desc_ar: "تحليل للفرص المتاحة للقطاعات العمانية للاستفادة القصوى من التسهيلات الجمركية والتبادل التقني واللوجستي مع الهند.",
+        link: "https://alroya.om/post/388954",
+        readTime_en: "8 Min Read",
+        readTime_ar: "قراءة ٨ دقائق"
+      },
+      {
+        id: 2,
+        image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=600&auto=format&fit=crop",
+        source_en: "Oman Observer | English Column",
+        source_ar: "جريدة عُمان أوبسرفر | عمود بالإنجليزية",
+        title_en: "Strategic Reflections on Oman's Global Economic Repositioning",
+        title_ar: "تأملات استراتيجية حول إعادة التموضع الاقتصادي العالمي لسلطنة عمان",
+        desc_en: "Mapping Oman's FDI incentives against global market hubs. A study on logistics diversification, energy transition opportunities, and ease of regulatory onboarding.",
+        desc_ar: "دراسة المزايا التنافسية للسلطنة من حيث موقعها الجغرافي، وفرص الهيدروجين الأخضر والطاقة النظيفة، ومؤشرات تسهيل بيئة الاستثمار.",
+        link: "https://www.omanobserver.om/author/1678/dr-yousuf-bin-hamed-al-balushi",
+        readTime_en: "5 Min Read",
+        readTime_ar: "قراءة ٥ دقائق"
+      },
+      {
+        id: 3,
+        image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=600&auto=format&fit=crop",
+        source_en: "Al Ro'ya Newspaper | Column",
+        source_ar: "جريدة الرؤية العمانية | عمود اقتصادي",
+        title_en: "India-Oman CEPA Partnership: Testing the Private Sector in the Stage of Execution",
+        title_ar: "اتفاقية الشراكة الاقتصادية الشاملة مع الهند.. اختبار القطاع الخاص في مرحلة التنفيذ",
+        desc_en: "A strategic review of Omani businesses' readiness to scale operations and integrate supply lines with Indian market demands under the CEPA framework.",
+        desc_ar: "تقييم مدى جاهزية الشركات العمانية لتوسيع العمليات وربط خطوط التوريد بمتطلبات السوق الهندية بموجب اتفاقية الشراكة الاقتصادية الشاملة.",
+        link: "https://alroya.om/post/388280",
+        readTime_en: "7 Min Read",
+        readTime_ar: "قراءة ٧ دقائق"
+      }
+    ];
+
+    // State Variables
+    let currentLang = 'en';
+    let currentSlide = 0;
+    let activePubIndex = 0;
+    
+    const slogans = [
+      "hero-slide-1",
+      "hero-slide-2",
+      "hero-slide-3",
+      "hero-slide-4"
+    ];
+
+    // Selectors
+    const htmlTag = document.documentElement;
+    const bodyTag = document.body;
+    const header = document.querySelector('header');
+    const navLogo = document.getElementById('nav-logo');
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeToggleMobileBtn = document.getElementById('theme-toggle-mobile');
+    const langToggleBtn = document.getElementById('lang-toggle');
+    const langToggleMobileBtn = document.getElementById('lang-toggle-mobile');
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const hamburgerIcon = document.getElementById('hamburger-icon');
+    const closeIcon = document.getElementById('close-icon');
+
+    const heroTitle = document.getElementById('hero-title');
+    const heroDots = document.getElementById('hero-dots').children;
+
+    // Translucent Navigation Scroll Controller Y > 70px
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 70) {
+        header.classList.remove('bg-transparent', 'border-transparent');
+        header.classList.add('scrolled-blue-navbar', 'shadow-md', 'py-1');
+        navLogo.classList.remove('h-16', 'sm:h-20');
+        navLogo.classList.add('h-12', 'sm:h-14');
+      } else {
+        header.classList.remove('scrolled-blue-navbar', 'shadow-md', 'py-1');
+        header.classList.add('bg-transparent', 'border-transparent');
+        navLogo.classList.remove('h-12', 'sm:h-14');
+        navLogo.classList.add('h-16', 'sm:h-20');
+      }
+    });
+
+    // Publications Dynamic Dashboard Renderer
+    function renderPublications() {
+      const isAr = currentLang === 'ar';
+      const featured = publicationsData[activePubIndex];
+      
+      // Render Featured Article Card on the Left
+      const featuredBox = document.getElementById('featured-article-box');
+      if (featuredBox) {
+        const title = isAr ? featured.title_ar : featured.title_en;
+        const desc = isAr ? featured.desc_ar : featured.desc_en;
+        const source = isAr ? featured.source_ar : featured.source_en;
+        const readTime = isAr ? featured.readTime_ar : featured.readTime_en;
+        const readBtnText = isAr ? "اقرأ المقال الكامل" : "Read Full Article";
+
+        featuredBox.innerHTML = `
+          <div class="w-full h-64 sm:h-80 overflow-hidden relative">
+            <img src="${featured.image}" class="w-full h-full object-cover" alt="Featured Article Graphic">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#F8FAFC] dark:from-[#0F172A] via-transparent z-10"></div>
+          </div>
+          <div class="p-6 sm:p-8 space-y-4 relative z-20">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${source}</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-bold text-brand-navy dark:text-white leading-tight">
+              <a href="${featured.link}" target="_blank" rel="noopener noreferrer" class="hover:text-brand-blue dark:hover:text-brand-gold transition-colors focus-ring rounded">
+                ${title}
+              </a>
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed line-clamp-4">
+              ${desc}
+            </p>
+            <div class="pt-4 border-t border-slate-200 dark:border-white/5 flex items-center justify-between text-xs font-bold text-brand-blue dark:text-brand-gold">
+              <span>${readTime}</span>
+              <a href="${featured.link}" target="_blank" rel="noopener noreferrer" class="flex items-center hover:underline focus-ring p-1 rounded">
+                ${readBtnText}
+                <svg class="h-4 w-4 ml-1.5 rtl:mr-1.5 rtl:ml-0 transform hover:translate-x-1 rtl:hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+        `;
+      }
+
+      // Render Vertical Stack of Articles on the Right
+      const listCol = document.getElementById('publications-list-col');
+      if (listCol) {
+        let listHTML = '';
+        publicationsData.forEach((pub, index) => {
+          const title = isAr ? pub.title_ar : pub.title_en;
+          const source = isAr ? pub.source_ar : pub.source_en;
+          const isActive = index === activePubIndex;
+          
+          listHTML += `
+            <button class="pub-row-btn w-full text-left rtl:text-right flex items-center p-3 rounded-xl glass-panel border border-transparent shadow hover:border-brand-blue/30 focus-ring transition-shadow duration-300 group ${isActive ? 'border-brand-blue/60 bg-sky-50/40 dark:bg-sky-950/20 scale-[1.01]' : ''}" data-pub-index="${index}" aria-current="${isActive ? 'true' : 'false'}">
+              <div class="h-16 w-16 rounded-lg overflow-hidden shrink-0">
+                <img src="${pub.image}" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300" alt="Article thumbnail">
+              </div>
+              <div class="ml-4 mr-4 space-y-1 flex-1 min-w-0">
+                <span class="text-[10px] font-bold text-slate-400 block">${source}</span>
+                <h4 class="text-xs sm:text-sm font-bold text-brand-navy dark:text-white line-clamp-2 group-hover:text-brand-blue dark:group-hover:text-brand-gold transition-colors">${title}</h4>
+              </div>
+            </button>
+          `;
+        });
+        listCol.innerHTML = listHTML;
+
+        // Attach Button Listeners
+        const rowBtns = document.querySelectorAll('.pub-row-btn');
+        rowBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const index = parseInt(btn.getAttribute('data-pub-index'));
+            changeFeaturedArticle(index);
+          });
+        });
+      }
+    }
+
+    // Showcase swap animation
+    function changeFeaturedArticle(index) {
+      if (index === activePubIndex) return;
+      activePubIndex = index;
+      
+      const featuredBox = document.getElementById('featured-article-box');
+      if (!featuredBox) return;
+
+      gsap.to(featuredBox, {
+        opacity: 0,
+        y: 12,
+        duration: 0.25,
+        ease: "power1.in",
+        onComplete: () => {
+          renderPublications();
+          gsap.fromTo(featuredBox, {
+            opacity: 0,
+            y: -12
+          }, {
+            opacity: 1,
+            y: 0,
+            duration: 0.35,
+            ease: "power2.out"
+          });
+        }
+      });
+    }
+
+    // Language Swapper
+    function translatePage(lang) {
+      currentLang = lang;
+      htmlTag.setAttribute('lang', lang);
+      
+      if (lang === 'ar') {
+        htmlTag.setAttribute('dir', 'rtl');
+        langToggleBtn.textContent = 'English';
+        langToggleMobileBtn.textContent = 'English';
+        bodyTag.classList.add('rtl-active');
+      } else {
+        htmlTag.removeAttribute('dir');
+        langToggleBtn.textContent = 'العربية';
+        langToggleMobileBtn.textContent = 'العربية';
+        bodyTag.classList.remove('rtl-active');
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[lang] && translations[lang][key]) {
+          if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+            el.setAttribute('placeholder', translations[lang][key]);
+          } else if (el.tagName === 'SELECT') {
+            el.options[0].textContent = translations[lang][key];
+          } else {
+            el.innerHTML = translations[lang][key];
+          }
+        }
+      });
+
+      heroTitle.innerHTML = translations[currentLang][slogans[currentSlide]];
+      
+      // Update dynamic publications articles translation
+      renderPublications();
+    }
+
+    [langToggleBtn, langToggleMobileBtn].forEach(btn => {
+      btn.addEventListener('click', () => {
+        const newLang = currentLang === 'en' ? 'ar' : 'en';
+        translatePage(newLang);
+        localStorage.setItem('lang', newLang);
+      });
+    });
+
+    // Theme Management
+    function initTheme() {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark') {
+        htmlTag.classList.add('dark');
+      } else {
+        htmlTag.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      if (htmlTag.classList.contains('dark')) {
+        htmlTag.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+      } else {
+        htmlTag.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+      }
+      // Instantly trigger scroll handler to re-style scrolled navbar configuration
+      window.dispatchEvent(new Event('scroll'));
+    }
+
+    [themeToggleBtn, themeToggleMobileBtn].forEach(btn => btn.addEventListener('click', toggleTheme));
+
+    // Mobile Menu Toggle
+    mobileMenuBtn.addEventListener('click', () => {
+      const isExpanded = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
+      mobileMenuBtn.setAttribute('aria-expanded', !isExpanded);
+      mobileMenu.classList.toggle('hidden');
+      hamburgerIcon.classList.toggle('hidden');
+      closeIcon.classList.toggle('hidden');
+    });
+
+    // Slogan Carousel Rotator
+    function rotateHeroSlogans() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      
+      setInterval(() => {
+        let nextSlide = (currentSlide + 1) % slogans.length;
+        
+        gsap.to(heroTitle, {
+          opacity: 0,
+          y: -10,
+          duration: 0.4,
+          onComplete: () => {
+            currentSlide = nextSlide;
+            heroTitle.innerHTML = translations[currentLang][slogans[currentSlide]];
+            
+            Array.from(heroDots).forEach((dot, i) => {
+              if (i === currentSlide) {
+                dot.classList.remove('bg-white/30');
+                dot.classList.add('bg-brand-gold');
+                dot.setAttribute('aria-current', 'true');
+              } else {
+                dot.classList.remove('bg-brand-gold');
+                dot.classList.add('bg-white/30');
+                dot.removeAttribute('aria-current');
+              }
+            });
+
+            gsap.fromTo(heroTitle, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4 });
+          }
+        });
+      }, 6000);
+    }
+
+    Array.from(heroDots).forEach((dot, index) => {
+      dot.addEventListener('click', () => {
+        if (index === currentSlide) return;
+        
+        gsap.to(heroTitle, {
+          opacity: 0,
+          y: -5,
+          duration: 0.3,
+          onComplete: () => {
+            currentSlide = index;
+            heroTitle.innerHTML = translations[currentLang][slogans[currentSlide]];
+            
+            Array.from(heroDots).forEach((d, i) => {
+              if (i === currentSlide) {
+                d.classList.remove('bg-white/30');
+                d.classList.add('bg-brand-gold');
+                d.setAttribute('aria-current', 'true');
+              } else {
+                d.classList.remove('bg-brand-gold');
+                d.classList.add('bg-white/30');
+                d.removeAttribute('aria-current');
+              }
+            });
+            gsap.fromTo(heroTitle, { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: 0.3 });
+          }
+        });
+      });
+    });
+
+    // 3D Tilt Card Physics Interaction using GSAP
+    function init3DTilt() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.innerWidth < 768) {
+        return;
+      }
+
+      const cards = document.querySelectorAll('.tilt-card');
+      
+      cards.forEach(card => {
+        card.addEventListener('mousemove', e => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+          
+          const maxRotate = 8;
+          const rotateY = ((x - centerX) / centerX) * maxRotate;
+          const rotateX = -((y - centerY) / centerY) * maxRotate;
+          
+          // Use GSAP for smooth 3D tilt animation to prevent CSS transition conflicts
+          gsap.to(card, {
+            transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(15px)`,
+            duration: 0.15,
+            overwrite: "auto",
+            ease: "power1.out"
+          });
+          
+          card.style.setProperty('--glare-x', `${(x / rect.width) * 100}%`);
+          card.style.setProperty('--glare-y', `${(y / rect.height) * 100}%`);
+        });
+
+        card.addEventListener('mouseleave', () => {
+          // Smooth return to center
+          gsap.to(card, {
+            transform: 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)',
+            duration: 0.3,
+            overwrite: "auto",
+            ease: "power2.out"
+          });
+        });
+      });
+    }
+
+    // GSAP ScrollTrigger 3D Perspective & Timeline 0.5s Sequential Staggers
+    function initGSAPAnimations() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      // Hero Title Load Animation
+      gsap.set(heroTitle, { transformPerspective: 1200 });
+      gsap.fromTo(heroTitle, {
+        rotationX: -15,
+        z: -50,
+        opacity: 0
+      }, {
+        rotationX: 0,
+        z: 0,
+        opacity: 1,
+        duration: 1.0,
+        ease: "power2.out",
+        delay: 0.2
+      });
+
+      // Hero Parallax Zoom
+      gsap.to("#hero-bg-video", {
+        scrollTrigger: {
+          trigger: "section[aria-label='Introduction Video Frame']",
+          start: "top top",
+          end: "bottom top",
+          scrub: true
+        },
+        scale: 1.15,
+        yPercent: 15,
+        ease: "none"
+      });
+
+      gsap.to("#hero-glass-box", {
+        scrollTrigger: {
+          trigger: "section[aria-label='Introduction Video Frame']",
+          start: "top top",
+          end: "bottom top",
+          scrub: true
+        },
+        yPercent: -10,
+        opacity: 0.6,
+        ease: "none"
+      });
+
+      // 3D rotation reveals on entering sections
+      const sections = ['#about', '#services', '#clients-marquee-section', '#workshops', '#publications', '#contact'];
+      sections.forEach(selector => {
+        const element = document.querySelector(selector);
+        if (!element) return;
+
+        gsap.set(element, { transformPerspective: 1200 });
+        gsap.fromTo(element, {
+          rotationX: 5,
+          z: -40,
+          opacity: 0.95
+        }, {
+          rotationX: 0,
+          z: 0,
+          opacity: 1,
+          duration: 1.0,
+          ease: "power1.out",
+          scrollTrigger: {
+            trigger: element,
+            start: "top 95%",
+            end: "top 75%",
+            scrub: 0.8,
+            toggleActions: "play none none reverse"
+          }
+        });
+      });
+
+      /* --- 1. About Section Timeline (0.5s card stagger) --- */
+      const aboutTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#about",
+          start: "top 80%"
+        }
+      });
+      aboutTl.from("#about-left-col", {
+        x: -60,
+        opacity: 0,
+        duration: 0.7,
+        ease: "power2.out"
+      })
+      .from("#about-right-col > .tilt-card", {
+        x: 60,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.5, // 0.5s interval between each card entry
+        ease: "power2.out"
+      }, 0.5); // Starts exactly at 0.5s after left-column starts
+
+      /* --- 2. Services Section Timeline (0.5s bento card stagger) --- */
+      const servicesTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#services",
+          start: "top 80%"
+        }
+      });
+      servicesTl.from("#services-header", {
+        y: -30,
+        opacity: 0,
+        duration: 0.6,
+        ease: "power2.out"
+      })
+      .from("#services-bento-grid > .service-card", {
+        y: 35,
+        x: (index) => index % 2 === 0 ? -40 : 40, // converge left and right
+        opacity: 0,
+        duration: 0.75,
+        stagger: 0.5, // 0.5s interval between cards
+        ease: "power2.out"
+      }, 0.5); // Starts exactly at 0.5s after header starts
+
+      /* --- 3. Workshops Section Timeline (Left first, Right after 0.5s) --- */
+      const workshopsTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#workshops",
+          start: "top 80%"
+        }
+      });
+      workshopsTl.from("#workshops-left-col", {
+        x: -50,
+        opacity: 0,
+        duration: 0.7,
+        ease: "power2.out"
+      })
+      .from("#workshops-right-col", {
+        x: 50,
+        opacity: 0,
+        duration: 0.7,
+        ease: "power2.out"
+      }, 0.5); // Starts exactly at 0.5s
+
+      /* --- 4. Publications Section Timeline (Featured first, Stagger list at 0.5s) --- */
+      const pubTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#publications",
+          start: "top 80%"
+        }
+      });
+      pubTl.from("#publications-header", {
+        y: -30,
+        opacity: 0,
+        duration: 0.6,
+        ease: "power2.out"
+      })
+      .from("#featured-article-box", {
+        x: -40,
+        opacity: 0,
+        duration: 0.75,
+        ease: "power2.out"
+      }, "-=0.3")
+      .from("#publications-list-col > .pub-row-btn", {
+        x: 40,
+        opacity: 0,
+        duration: 0.75,
+        stagger: 0.5, // 0.5s stagger delay between stacks
+        ease: "power2.out"
+      }, 0.5); // Starts exactly at 0.5s
+
+      /* --- 5. Team Section Timeline (Header first, Cards after) --- */
+      const teamTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#team",
+          start: "top 85%"
+        }
+      });
+      teamTl.from("#team-header", {
+        y: 30,
+        opacity: 0,
+        duration: 0.6,
+        ease: "power2.out"
+      })
+      .from("#team-grid > .team-card", {
+        y: 40,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.2,
+        ease: "power2.out"
+      }, "-=0.3");
+
+      /* --- 6. Contact Section Timeline (Left first, Form after 0.5s) --- */
+      const contactTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#contact",
+          start: "top 80%"
+        }
+      });
+      contactTl.from("#contact-left-col", {
+        x: -60,
+        opacity: 0,
+        duration: 0.7,
+        ease: "power2.out"
+      })
+      .from("#contact-form-box", {
+        x: 60,
+        opacity: 0,
+        duration: 0.7,
+        ease: "power2.out"
+      }, 0.5); // Starts exactly at 0.5s
+    }
+
+    // Tab switcher logic
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    const workshopsContentBox = document.getElementById('workshops-content-box');
+
+    tabBtns.forEach((btn, index) => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => {
+          b.setAttribute('aria-selected', 'false');
+          b.setAttribute('tabindex', '-1');
+          b.classList.remove('text-brand-blue', 'dark:text-brand-gold', 'border-brand-blue', 'dark:border-brand-gold');
+          b.classList.add('text-slate-500', 'dark:text-slate-400', 'border-transparent');
+        });
+        tabContents.forEach(c => {
+          c.classList.add('hidden');
+          c.classList.remove('block');
+        });
+
+        btn.setAttribute('aria-selected', 'true');
+        btn.removeAttribute('tabindex');
+        btn.classList.add('text-brand-blue', 'dark:text-brand-gold', 'border-brand-blue', 'dark:border-brand-gold');
+        btn.classList.remove('text-slate-500', 'dark:text-slate-400', 'border-transparent');
+        
+        const activePanelId = btn.getAttribute('aria-controls');
+        const activePanel = document.getElementById(activePanelId);
+        activePanel.classList.remove('hidden');
+        activePanel.classList.add('block');
+        
+        // 3D swinging door effect
+        gsap.set(workshopsContentBox, { transformPerspective: 1200 });
+        gsap.fromTo(workshopsContentBox, {
+          rotationY: 8,
+          z: -30,
+          opacity: 0.95
+        }, {
+          rotationY: 0,
+          z: 0,
+          opacity: 1,
+          duration: 0.4,
+          ease: "power1.out"
+        });
+      });
+
+      btn.addEventListener('keydown', e => {
+        let targetIndex = null;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+          targetIndex = (index + 1) % tabBtns.length;
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          targetIndex = (index - 1 + tabBtns.length) % tabBtns.length;
+        }
+
+        if (targetIndex !== null) {
+          tabBtns[targetIndex].focus();
+          tabBtns[targetIndex].click();
+          e.preventDefault();
+        }
+      });
+    });
+
+    // Modals
+    const serviceCards = document.querySelectorAll('.service-card');
+    const modalOverlay = document.getElementById('service-modal-overlay');
+    const modalBox = document.getElementById('service-modal');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+    const modalIconContainer = document.getElementById('modal-icon-container');
+    const modalTitle = document.getElementById('modal-title');
+    const modalDescription = document.getElementById('modal-description');
+    const modalDeliverablesList = document.getElementById('modal-deliverables-list');
+    const modalReference = document.getElementById('modal-reference');
+    let lastFocusedElement = null;
+
+    function openServiceModal(serviceKey) {
+      const data = serviceDetails[serviceKey];
+      if (!data) return;
+
+      lastFocusedElement = document.activeElement;
+
+      modalIconContainer.innerHTML = data.icon;
+      modalTitle.textContent = currentLang === 'en' ? data.title_en : data.title_ar;
+      modalDescription.textContent = currentLang === 'en' ? data.desc_en : data.desc_ar;
+      modalReference.textContent = currentLang === 'en' ? data.ref_en : data.ref_ar;
+
+      modalDeliverablesList.innerHTML = '';
+      const deliverables = currentLang === 'en' ? data.deliverables_en : data.deliverables_ar;
+      deliverables.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start space-x-2';
+        li.innerHTML = `
+          <svg class="h-4 w-4 text-brand-blue dark:text-brand-gold shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+          </svg>
+          <span>${item}</span>
+        `;
+        modalDeliverablesList.appendChild(li);
+      });
+
+      modalOverlay.classList.remove('hidden');
+      setTimeout(() => {
+        modalBox.classList.remove('scale-95', 'opacity-0');
+        modalBox.classList.add('scale-100', 'opacity-100');
+        modalCloseBtn.focus();
+      }, 50);
+
+      document.querySelector(`[data-service="${serviceKey}"]`).setAttribute('aria-expanded', 'true');
+      bodyTag.classList.add('overflow-hidden');
+    }
+
+    function closeServiceModal() {
+      modalBox.classList.remove('scale-100', 'opacity-100');
+      modalBox.classList.add('scale-95', 'opacity-0');
+      
+      setTimeout(() => {
+        modalOverlay.classList.add('hidden');
+        if (lastFocusedElement) lastFocusedElement.focus();
+      }, 200);
+
+      serviceCards.forEach(card => card.setAttribute('aria-expanded', 'false'));
+      bodyTag.classList.remove('overflow-hidden');
+    }
+
+    serviceCards.forEach(card => {
+      card.addEventListener('click', () => {
+        const serviceKey = card.getAttribute('data-service');
+        openServiceModal(serviceKey);
+      });
+      card.addEventListener('keydown', e => {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          const serviceKey = card.getAttribute('data-service');
+          openServiceModal(serviceKey);
+        }
+      });
+    });
+
+    modalCloseBtn.addEventListener('click', closeServiceModal);
+    modalOverlay.addEventListener('click', e => {
+      if (e.target === modalOverlay) closeServiceModal();
+    });
+
+    modalBox.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeServiceModal();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusableElements = modalBox.querySelectorAll('button, [href], input, select, textarea');
+        const first = focusableElements[0];
+        const last = focusableElements[focusableElements.length - 1];
+        
+        if (e.shiftKey) {
+          if (document.activeElement === first) {
+            last.focus();
+            e.preventDefault();
+          }
+        } else {
+          if (document.activeElement === last) {
+            first.focus();
+            e.preventDefault();
+          }
+        }
+      }
+    });
+
+    // Form validation
+    const inquiryForm = document.getElementById('inquiry-form');
+    const errorSummary = document.getElementById('form-error-summary');
+    const errorList = document.getElementById('error-list');
+    const successOverlay = document.getElementById('success-modal-overlay');
+    const successCloseBtn = document.getElementById('success-close-btn');
+
+    const fields = [
+      { id: 'form-name', errId: 'error-name', storageKey: 'sig-light-3d-name', validator: val => val.trim().length >= 2, errEn: 'Full name must be at least 2 characters.', errAr: 'يجب أن يكون الاسم ثنائياً على الأقل.' },
+      { id: 'form-org', errId: 'error-org', storageKey: 'sig-light-3d-org', validator: val => val.trim().length >= 2, errEn: 'Organization name is required.', errAr: 'اسم المؤسسة مطلوب.' },
+      { id: 'form-email', errId: 'error-email', storageKey: 'sig-light-3d-email', validator: val => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), errEn: 'Please enter a valid email address.', errAr: 'يرجى إدخال عنوان بريد إلكتروني صحيح.' },
+      { id: 'form-type', errId: 'error-type', storageKey: 'sig-light-3d-type', validator: val => val !== '', errEn: 'Please select an inquiry type.', errAr: 'يرجى اختيار نوع الاستفسار.' },
+      { id: 'form-message', errId: 'error-message', storageKey: 'sig-light-3d-msg', validator: val => val.trim().length >= 10, errEn: 'Inquiry details must be at least 10 characters.', errAr: 'يجب أن تحتوي تفاصيل الاستفسار على 10 أحرف على الأقل.' }
+    ];
+
+    function loadFormDrafts() {
+      fields.forEach(field => {
+        const input = document.getElementById(field.id);
+        const saved = localStorage.getItem(field.storageKey);
+        if (saved !== null) input.value = saved;
+        
+        input.addEventListener('input', () => {
+          localStorage.setItem(field.storageKey, input.value);
+          validateField(field);
+        });
+        
+        if (input.tagName === 'SELECT') {
+          input.addEventListener('change', () => {
+            localStorage.setItem(field.storageKey, input.value);
+            validateField(field);
+          });
+        }
+      });
+    }
+
+    // Single field validation helper
+    function validateField(field) {
+      const input = document.getElementById(field.id);
+      const errEl = document.getElementById(field.errId);
+      const isValid = field.validator(input.value);
+      
+      if (isValid) {
+        input.classList.remove('border-red-500');
+        input.classList.add('border-slate-300', 'dark:border-white/10');
+        input.removeAttribute('aria-invalid');
+        errEl.classList.add('hidden');
+      } else {
+        input.classList.add('border-red-500');
+        input.classList.remove('border-slate-300', 'dark:border-white/10');
+        input.setAttribute('aria-invalid', 'true');
+        errEl.textContent = currentLang === 'en' ? field.errEn : field.errAr;
+        errEl.classList.remove('hidden');
+      }
+      return isValid;
+    }
+
+    inquiryForm.addEventListener('submit', e => {
+      e.preventDefault();
+      let hasErrors = false;
+      errorList.innerHTML = '';
+      
+      fields.forEach(field => {
+        const isValid = validateField(field);
+        if (!isValid) {
+          hasErrors = true;
+          const inputLabel = document.querySelector(`label[for="${field.id}"]`).textContent.replace('*', '').trim();
+          const li = document.createElement('li');
+          li.innerHTML = `<a href="#${field.id}" class="hover:underline">${inputLabel}: ${currentLang === 'en' ? field.errEn : field.errAr}</a>`;
+          errorList.appendChild(li);
+        }
+      });
+
+      if (hasErrors) {
+        errorSummary.classList.remove('hidden');
+        errorSummary.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        errorSummary.setAttribute('tabindex', '-1');
+        errorSummary.focus();
+      } else {
+        errorSummary.classList.add('hidden');
+        successOverlay.classList.remove('hidden');
+        document.getElementById('success-close-btn').focus();
+        bodyTag.classList.add('overflow-hidden');
+
+        inquiryForm.reset();
+        fields.forEach(field => localStorage.removeItem(field.storageKey));
+      }
+    });
+
+    successCloseBtn.addEventListener('click', () => {
+      successOverlay.classList.add('hidden');
+      bodyTag.classList.remove('overflow-hidden');
+      inquiryForm.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Window Onload Init
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      
+      const savedLang = localStorage.getItem('lang') || 'en';
+      translatePage(savedLang);
+
+      // Slogans rotation init
+      rotateHeroSlogans();
+      
+      // Load form drafts
+      loadFormDrafts();
+      
+      setTimeout(() => {
+        init3DTilt();
+        initGSAPAnimations();
+      }, 100);
+    });
+  </script>
+</body>
+</html>
